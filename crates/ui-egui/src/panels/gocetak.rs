@@ -52,7 +52,7 @@ fn base64_of(v: &Value) -> Option<&str> {
 
 /// The gocetak dock tab.
 pub fn show(app: &mut VectorcraftApp, ui: &mut Ui) {
-    let memory = egui::Id::new("gocetak.panel");
+    let memory = egui::Id::unique("gocetak.panel");
     let mut st = ui.ctx().data(|d| d.get_temp::<State>(memory)).unwrap_or_default();
 
     ui.heading("gocetak.id");
