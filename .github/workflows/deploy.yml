@@ -63,22 +63,9 @@ jobs:
           mkdir -p dist
           unzip -q web.zip -d dist
 
-      - name: Install Wrangler and Brotli
+      - name: Install Wrangler
         if: steps.creds.outputs.ok == 'true'
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq brotli
-          npm install -g wrangler@4.115.0
-
-      - name: Compress WASM with Brotli
-        if: steps.creds.outputs.ok == 'true'
-        working-directory: dist
-        run: |
-          set -euo pipefail
-          while IFS= read -r f; do
-            brotli -q 9 -f "$f"
-            mv "$f.br" "$f"
-          done < <(find . -type f -name '*.wasm')
+        run: npm install -g wrangler@4.115.0
 
       - name: Upload to R2
         if: steps.creds.outputs.ok == 'true'
@@ -98,8 +85,6 @@ jobs:
               *.txt) ct='text/plain; charset=utf-8' ;;
               *) ct='application/octet-stream' ;;
             esac
-            extra=()
-            if [ "${f##*.}" = wasm ]; then extra=(--content-encoding br); fi
             echo "Uploading $f"
-            wrangler r2 object put "$R2_BUCKET/$f" --file "$f" --content-type "$ct" "${extra[@]}" --remote -y
+            wrangler r2 object put "$R2_BUCKET/$f" --file "$f" --content-type "$ct" --remote -y
           done
