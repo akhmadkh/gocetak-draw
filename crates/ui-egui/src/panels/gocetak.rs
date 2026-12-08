@@ -42,6 +42,7 @@ struct Product {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Variant {
+    id: String,
     name: String,
     #[serde(default)]
     unit: String,
@@ -383,6 +384,8 @@ fn body(app: &mut VectorcraftApp, ui: &mut Ui, st: &mut State) {
                         "fileName": format!("draw-{}.pdf", product.slug),
                         "productSlug": product.slug,
                         "productName": product.name,
+                        "variantId": variant.id,
+                        "variantName": variant.name,
                         "qty": st.qty,
                         "unitPrice": variant.price,
                         "addonsTotal": addon_total,
