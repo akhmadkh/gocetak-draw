@@ -337,7 +337,8 @@ fn body(app: &mut VectorcraftApp, ui: &mut Ui, st: &mut State) {
 
     ui.add_space(6.0);
     if ui.add_sized([ui.available_width(), 30.0], egui::Button::new("Buat dokumen")).clicked() {
-        let (w, h, bleed) = document_size(&product.name, &variant.name);
+        let size_hint = format!("{} {}", variant.name, variant.unit);
+        let (w, h, bleed) = document_size(&product.name, &size_hint);
         let params = json!({
             "width": format!("{w} mm"),
             "height": format!("{h} mm"),
