@@ -373,6 +373,7 @@ fn body(app: &mut VectorcraftApp, ui: &mut Ui, st: &mut State) {
                         .filter(|a| st.selected_addons.contains(&a.id))
                         .map(|a| {
                             json!({
+                                "id": a.id,
                                 "name": a.name,
                                 "basis": a.basis,
                                 "price": a.price,
