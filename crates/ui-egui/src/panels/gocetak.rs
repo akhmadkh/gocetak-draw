@@ -65,7 +65,7 @@ struct Addon {
     #[serde(default)]
     product_slug: Option<String>,
     #[serde(default)]
-    applies_to: Option<String>,
+    applies_to: Vec<String>,
 }
 
 fn one() -> i64 {
@@ -156,7 +156,10 @@ fn applicable<'a>(addons: &'a [Addon], product: &Product) -> Vec<&'a Addon> {
     addons
         .iter()
         .filter(|a| {
-            a.product_slug.as_deref().is_none_or(|slug| slug == product.slug) || a.applies_to.as_deref().is_some_and(|slug| slug == product.slug)
+            let by_product = a.product_slug.as_deref().is_some_and(|slug| slug == product.slug);
+            let by_list = a.applies_to.iter().any(|slug| slug == &product.slug);
+            let global = a.product_slug.is_none() && a.applies_to.is_empty();
+            by_product || by_list || global
         })
         .collect()
 }
