@@ -51,7 +51,8 @@ struct Pasted {
 }
 
 const CANVAS_ID: &str = "vectorcraft_canvas";
-const LOADING_ID: &str = "vectorcraft_loading";
+const LOADER_ID: &str = "gdLoader";
+const NOTICE_ID: &str = "gc-notice";
 
 /// How many times the page starts again with new graphics after losing them before it gives up
 /// (a GPU that keeps failing).
@@ -188,11 +189,9 @@ async fn run(host: Host, canvas: web_sys::HtmlCanvasElement, moving: Option<Movi
             if let Err(e) = crate::pencil::install(&runner, &pen_canvas, &pointers) {
                 log::error!("vectorcraft-web: no pen input: {}", js_err(e));
             }
-            if let Some(el) = element(LOADING_ID) {
-                el.remove();
-            }
+            hide_loader();
         }
-        (Err(e), None) => notice(&[&format!("VectorCraft failed to start: {}", js_err(e)), "A browser with WebGPU or WebGL2 is required."]),
+        (Err(e), None) => notice(&[&format!("gocetak Draw failed to start: {}", js_err(e)), "A browser with WebGPU or WebGL2 is required."]),
         (Err(e), Some(kept)) => {
             log::error!("vectorcraft-web: couldn't restart the graphics: {}", js_err(e));
             give_up(slot.borrow_mut().take(), kept);
@@ -221,8 +220,14 @@ fn detect_language() {
         tags.extend(navigator.language());
     }
     i18n::set_system_locales(tags.as_slice());
-    if let Some(el) = element(LOADING_ID) {
-        el.set_text_content(Some(i18n::message(i18n::system_lang(), "Loading VectorCraft…").as_str()));
+}
+
+/// Fade the branded loader out once the editor's first frame is ready.
+fn hide_loader() {
+    if let Some(el) = element(LOADER_ID) {
+        if let Err(e) = el.set_attribute("class", "gd-loader done") {
+            log::error!("vectorcraft-web: couldn't hide the loader: {e:?}");
+        }
     }
 }
 
@@ -347,11 +352,11 @@ fn give_up(app: Option<VectorcraftApp>, kept: bool) {
 /// Show `lines` in the middle of the page (where the loading message was).
 fn notice(lines: &[&str]) {
     let Some(document) = web_sys::window().and_then(|w| w.document()) else { return };
-    let el = match document.get_element_by_id(LOADING_ID) {
+    let el = match document.get_element_by_id(NOTICE_ID) {
         Some(el) => el,
         None => {
             let Ok(el) = document.create_element("div") else { return };
-            el.set_id(LOADING_ID);
+            el.set_id(NOTICE_ID);
             let Some(body) = document.body() else { return };
             if let Err(e) = body.append_child(&el) {
                 log::error!("couldn't show a message: {e:?}");

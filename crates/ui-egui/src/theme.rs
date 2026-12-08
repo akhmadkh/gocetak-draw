@@ -9,9 +9,9 @@ use vectorcraft_engine::Prefs;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Brightness {
     Dark,
-    #[default]
     MediumDark,
     MediumLight,
+    #[default]
     Light,
 }
 
@@ -42,9 +42,9 @@ impl Brightness {
 /// default, is the app icon's.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Accent {
-    #[default]
     Coral,
     Blue,
+    #[default]
     Violet,
     Green,
     Amber,

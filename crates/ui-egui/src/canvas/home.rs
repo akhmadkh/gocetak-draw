@@ -19,8 +19,8 @@ const TEMPLATES: [&str; 6] = ["Letter", "A4", "Web 1920×1080", "Phone 390×844"
 /// custom size and units. No preset in `TEMPLATES` has this name.
 const NEW_DIALOG_CARD: &str = "file.newDialog";
 
-/// The icons of the three `community::link_urls` links, in their order.
-const LINK_ICONS: [&str; 3] = ["globe", "external-link", "git-branch"];
+/// The icons of the `community::link_urls` links, in their order.
+const LINK_ICONS: [&str; 2] = ["globe", "external-link"];
 
 /// The Learn cards across a full-width column, and across a narrower one.
 const FOUR: &[ColumnWidth] = &[ColumnWidth::fill(1.0); 4];

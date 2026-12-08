@@ -1,46 +1,91 @@
-//! gocetak panel: print product presets, CDR/AI/PDF import and “Cetak via gocetak”.
+//! gocetak panel: the Canva product form, document setup and the "Cetak via gocetak" order.
 //!
-//! It runs engine commands only (`file.new`, `file.open`, `document.export`), so the panel and an
-//! agent drive the document the same way. The final order POST is handed to the page's
-//! `window.gocetakOrder` helper, which owns the HTTP call and the checkout redirect.
+//! The catalog is fetched by the page (`window.gocetakCatalogState`); this panel reads it, lets
+//! the user choose a product, variant, quantity and finishing, then creates a print document and
+//! hands the exported PDF to `window.gocetakOrder`.
 
-use egui::Ui;
+use std::collections::BTreeSet;
+use std::time::Duration;
+
+use egui::{Color32, RichText, Ui};
+use serde::Deserialize;
 use serde_json::{Value, json};
 
 use crate::VectorcraftApp;
+use crate::gocetak_catalog::{self, CatalogState};
 
 /// The panel id, as the dock and `window.panel` name it.
 pub const ID: &str = "gocetak";
 
-struct Preset {
-    label: &'static str,
-    slug: &'static str,
-    product: &'static str,
-    unit: &'static str,
-    width: f64,
-    height: f64,
-    bleed: f64,
-    qty: i64,
+const PURPLE: Color32 = Color32::from_rgb(0x43, 0x53, 0xFF);
+const LIME: Color32 = Color32::from_rgb(0xD4, 0xF3, 0x6B);
+const INK: Color32 = Color32::from_rgb(0x0F, 0x10, 0x35);
+
+#[derive(Clone, Debug, Deserialize)]
+struct Catalog {
+    #[serde(default)]
+    products: Vec<Product>,
+    #[serde(default)]
+    addons: Vec<Addon>,
 }
 
-const PRESETS: [Preset; 5] = [
-    Preset { label: "Kartu Nama 90×55 mm", slug: "kartu-nama", product: "Kartu Nama", unit: "box", width: 90.0, height: 55.0, bleed: 3.0, qty: 1 },
-    Preset { label: "Stiker A3+ 320×480 mm", slug: "stiker-vinyl", product: "Stiker Vinyl", unit: "lembar A3", width: 320.0, height: 480.0, bleed: 3.0, qty: 1 },
-    Preset { label: "Spanduk 1×3 m", slug: "spanduk", product: "Spanduk & Banner", unit: "m²", width: 1000.0, height: 3000.0, bleed: 20.0, qty: 3 },
-    Preset { label: "X-Banner 60×160 cm", slug: "x-banner", product: "X-Banner", unit: "set", width: 600.0, height: 1600.0, bleed: 10.0, qty: 1 },
-    Preset { label: "Poster A3 297×420 mm", slug: "poster", product: "Poster", unit: "lembar A3", width: 297.0, height: 420.0, bleed: 3.0, qty: 1 },
-];
+#[derive(Clone, Debug, Deserialize)]
+struct Product {
+    slug: String,
+    name: String,
+    #[serde(default)]
+    unit: String,
+    #[serde(default)]
+    variants: Vec<Variant>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Variant {
+    name: String,
+    #[serde(default)]
+    unit: String,
+    #[serde(default = "one")]
+    min_qty: i64,
+    #[serde(default)]
+    price: i64,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Addon {
+    id: String,
+    name: String,
+    #[serde(default)]
+    basis: String,
+    #[serde(default)]
+    unit: String,
+    #[serde(default)]
+    price: i64,
+    #[serde(default)]
+    product_slug: Option<String>,
+    #[serde(default)]
+    applies_to: Option<String>,
+}
+
+fn one() -> i64 {
+    1
+}
 
 #[derive(Clone)]
 struct State {
-    preset: usize,
+    catalog: Option<Catalog>,
+    error: String,
+    product: usize,
+    variant: usize,
     qty: i64,
+    selected_addons: BTreeSet<String>,
     status: String,
 }
 
 impl Default for State {
     fn default() -> Self {
-        State { preset: 0, qty: PRESETS[0].qty, status: String::new() }
+        State { catalog: None, error: String::new(), product: 0, variant: 0, qty: 1, selected_addons: BTreeSet::new(), status: String::new() }
     }
 }
 
@@ -50,75 +95,300 @@ fn base64_of(v: &Value) -> Option<&str> {
         .or_else(|| v.get("files").and_then(Value::as_array)?.first()?.get("dataBase64").and_then(Value::as_str))
 }
 
+fn rupiah(n: i64) -> String {
+    let digits = n.max(0).to_string();
+    let mut out = String::new();
+    for (i, c) in digits.chars().rev().enumerate() {
+        if i > 0 && i % 3 == 0 {
+            out.push('.');
+        }
+        out.push(c);
+    }
+    format!("Rp {}", out.chars().rev().collect::<String>())
+}
+
+fn document_size(product: &str, variant: &str) -> (f64, f64, f64) {
+    let s = format!("{product} {variant}").to_lowercase();
+    let bleed = if s.contains("x-banner") {
+        10.0
+    } else if s.contains("spanduk") || s.contains("banner") {
+        20.0
+    } else {
+        3.0
+    };
+    if let Some((w, h)) = parse_dims(&s) {
+        return (w, h, bleed);
+    }
+    if s.contains("a3+") || s.contains("a3 plus") {
+        (320.0, 480.0, bleed)
+    } else if s.contains("a3") {
+        (297.0, 420.0, bleed)
+    } else if s.contains("a4") {
+        (210.0, 297.0, bleed)
+    } else if s.contains("kartu nama") {
+        (90.0, 55.0, bleed)
+    } else {
+        (210.0, 297.0, bleed)
+    }
+}
+
+fn parse_dims(s: &str) -> Option<(f64, f64)> {
+    let sep = s.find('×').or_else(|| s.find('x'))?;
+    let left = &s[..sep];
+    let right = &s[sep + 1..];
+    let w =
+        left.split(|c: char| !(c.is_ascii_digit() || c == '.' || c == ',')).filter_map(|part| part.replace(',', ".").parse::<f64>().ok()).last()?;
+    let h =
+        right.split(|c: char| !(c.is_ascii_digit() || c == '.' || c == ',')).filter_map(|part| part.replace(',', ".").parse::<f64>().ok()).next()?;
+    let factor = if s.contains("cm") {
+        10.0
+    } else if s.contains("mm") {
+        1.0
+    } else if s.contains("m") {
+        1000.0
+    } else {
+        1.0
+    };
+    Some((w * factor, h * factor))
+}
+
+fn applicable<'a>(addons: &'a [Addon], product: &Product) -> Vec<&'a Addon> {
+    addons
+        .iter()
+        .filter(|a| {
+            a.product_slug.as_deref().is_none_or(|slug| slug == product.slug) && a.applies_to.as_deref().is_none_or(|slug| slug == product.slug)
+        })
+        .collect()
+}
+
 /// The gocetak dock tab.
 pub fn show(app: &mut VectorcraftApp, ui: &mut Ui) {
     let memory = egui::Id::unique("gocetak.panel");
     let mut st = ui.ctx().data(|d| d.get_temp::<State>(memory)).unwrap_or_default();
+    egui::ScrollArea::vertical().id_salt("gocetak.scroll").auto_shrink([false, false]).show(ui, |ui| {
+        body(app, ui, &mut st);
+    });
+    ui.ctx().data_mut(|d| d.insert_temp(memory, st));
+}
 
-    ui.heading("gocetak.id");
-    ui.label("Cetak desain vektor");
+fn body(app: &mut VectorcraftApp, ui: &mut Ui, st: &mut State) {
+    ui.label(RichText::new("gocetak.id").size(18.0).strong().color(PURPLE));
+    ui.label(RichText::new("Cetak desain vektor").color(INK.gamma_multiply(0.7)));
     ui.separator();
 
-    ui.label("Produk");
-    let old = st.preset;
-    for (i, p) in PRESETS.iter().enumerate() {
-        if ui.selectable_label(st.preset == i, p.label).clicked() {
-            st.preset = i;
+    if st.catalog.is_none() && st.error.is_empty() {
+        match gocetak_catalog::state() {
+            CatalogState::Pending => {
+                ui.horizontal(|ui| {
+                    ui.spinner();
+                    ui.label("Memuat katalog gocetak…");
+                });
+                ui.ctx().request_repaint_after(Duration::from_millis(500));
+                return;
+            }
+            CatalogState::Ready(json) => match serde_json::from_str::<Catalog>(&json) {
+                Ok(cat) if !cat.products.is_empty() => st.catalog = Some(cat),
+                Ok(_) => st.error = "Katalog gocetak kosong.".to_string(),
+                Err(e) => st.error = format!("Katalog gocetak tidak valid: {e}"),
+            },
+            CatalogState::Failed(e) => st.error = e,
         }
     }
-    if st.preset != old {
-        st.qty = PRESETS[st.preset.min(PRESETS.len() - 1)].qty;
-    }
-    let preset = &PRESETS[st.preset.min(PRESETS.len() - 1)];
 
-    ui.horizontal(|ui| {
-        ui.label("Jumlah");
-        ui.add(egui::DragValue::new(&mut st.qty));
-        ui.label(preset.unit);
+    if let Some(error) = (!st.error.is_empty()).then_some(st.error.clone()) {
+        ui.colored_label(Color32::from_rgb(0xA3, 0x30, 0x1C), error);
+        if ui.button("Coba lagi").clicked() {
+            gocetak_catalog::reload();
+            st.error.clear();
+            st.catalog = None;
+            ui.ctx().request_repaint_after(Duration::from_millis(300));
+        }
+        return;
+    }
+
+    let Some(catalog) = st.catalog.as_ref() else { return };
+    let product_names: Vec<String> = catalog.products.iter().map(|p| p.name.clone()).collect();
+
+    let mut selected = st.product.min(product_names.len() - 1);
+    ui.label("Produk");
+    egui::ComboBox::from_id_salt("gocetak-product").selected_text(product_names[selected].clone()).show_ui(ui, |ui| {
+        for (i, name) in product_names.iter().enumerate() {
+            ui.selectable_value(&mut selected, i, name);
+        }
     });
-    if st.qty < 1 {
+    if selected != st.product {
+        st.product = selected;
+        st.variant = 0;
+        st.selected_addons.clear();
         st.qty = 1;
+        return;
     }
 
-    ui.separator();
-    if ui.button("Buat dokumen").clicked() {
+    let product = catalog.products[st.product].clone();
+    let variants: Vec<String> = product
+        .variants
+        .iter()
+        .map(|v| {
+            format!(
+                "{} — {}{}{}",
+                v.name,
+                rupiah(v.price),
+                if v.unit.is_empty() { String::new() } else { format!(" / {}", v.unit) },
+                if v.min_qty > 1 { format!(" · min {}", v.min_qty) } else { String::new() }
+            )
+        })
+        .collect();
+    if variants.is_empty() {
+        ui.colored_label(Color32::from_rgb(0xA3, 0x30, 0x1C), "Varian produk belum tersedia.");
+        return;
+    }
+    let mut selected_variant = st.variant.min(variants.len() - 1);
+    ui.label("Varian / Ukuran");
+    egui::ComboBox::from_id_salt("gocetak-variant").selected_text(variants[selected_variant].clone()).show_ui(ui, |ui| {
+        for (i, name) in variants.iter().enumerate() {
+            ui.selectable_value(&mut selected_variant, i, name);
+        }
+    });
+    if selected_variant != st.variant {
+        st.variant = selected_variant;
+        st.qty = st.qty.max(product.variants[st.variant].min_qty.max(1));
+        return;
+    }
+
+    let variant = product.variants[st.variant].clone();
+    let min_qty = variant.min_qty.max(1);
+    if st.qty < min_qty {
+        st.qty = min_qty;
+    }
+
+    ui.label("Jumlah");
+    ui.horizontal(|ui| {
+        if ui.add_enabled(st.qty > min_qty, egui::Button::new("−")).clicked() {
+            st.qty -= 1;
+        }
+        ui.add(egui::DragValue::new(&mut st.qty).range(min_qty..=1_000_000).speed(1));
+        if ui.button("+").clicked() {
+            st.qty += 1;
+        }
+        if !variant.unit.is_empty() {
+            ui.label(variant.unit.clone());
+        }
+    });
+    if min_qty > 1 {
+        ui.label(RichText::new(format!("Minimal {min_qty} {}.", variant.unit)).size(11.0).color(INK.gamma_multiply(0.6)));
+    }
+
+    let addons = applicable(&catalog.addons, &product);
+    if !addons.is_empty() {
+        ui.label("Finishing (opsional)");
+        for addon in &addons {
+            let mut checked = st.selected_addons.contains(&addon.id);
+            let label = format!(
+                "{}  {}",
+                addon.name,
+                if addon.basis == "per_unit" { format!("{} / {}", rupiah(addon.price), addon.unit) } else { rupiah(addon.price) }
+            );
+            if ui.checkbox(&mut checked, label).changed() {
+                if checked {
+                    st.selected_addons.insert(addon.id.clone());
+                } else {
+                    st.selected_addons.remove(&addon.id);
+                }
+            }
+        }
+    }
+
+    let base = variant.price.saturating_mul(st.qty);
+    let addon_total: i64 = addons
+        .iter()
+        .filter(|a| st.selected_addons.contains(&a.id))
+        .map(|a| if a.basis == "per_unit" { a.price.saturating_mul(st.qty) } else { a.price })
+        .sum();
+    let total = base.saturating_add(addon_total);
+
+    ui.add_space(8.0);
+    egui::Frame::NONE.fill(INK.gamma_multiply(0.05)).corner_radius(8).inner_margin(10).show(ui, |ui| {
+        ui.horizontal(|ui| {
+            ui.label(format!("Item ({} × {})", st.qty, rupiah(variant.price)));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| ui.label(rupiah(base)));
+        });
+        if addon_total > 0 {
+            ui.horizontal(|ui| {
+                ui.label("Finishing");
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| ui.label(rupiah(addon_total)));
+            });
+        }
+        ui.separator();
+        ui.horizontal(|ui| {
+            ui.label("Estimasi total (nasional)");
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.label(RichText::new(rupiah(total)).size(17.0).strong().color(PURPLE));
+            });
+        });
+    });
+    ui.label(
+        RichText::new("Harga estimasi nasional. Harga final (termasuk ongkir & penyesuaian kota) dikonfirmasi admin gocetak via WhatsApp.")
+            .size(11.0)
+            .color(INK.gamma_multiply(0.65)),
+    );
+
+    ui.add_space(6.0);
+    if ui.add_sized([ui.available_width(), 30.0], egui::Button::new("Buat dokumen")).clicked() {
+        let (w, h, bleed) = document_size(&product.name, &variant.name);
         let params = json!({
-            "width": format!("{} mm", preset.width),
-            "height": format!("{} mm", preset.height),
+            "width": format!("{w} mm"),
+            "height": format!("{h} mm"),
             "units": "Millimeters",
-            "bleed": preset.bleed * 72.0 / 25.4,
+            "bleed": bleed * 72.0 / 25.4,
             "colorMode": "cmyk",
-            "name": format!("gocetak — {}", preset.label),
+            "name": format!("gocetak — {} {}", product.name, variant.name),
         });
         st.status = match app.run("file.new", params) {
-            Ok(_) => format!("Dokumen {} siap.", preset.label),
+            Ok(_) => format!("Dokumen {} {} siap.", product.name, variant.name),
             Err(e) => format!("Gagal membuat dokumen: {e}"),
         };
     }
-
-    if ui.button("Impor CDR / AI / PDF").clicked() {
+    if ui.add_sized([ui.available_width(), 30.0], egui::Button::new("Impor CDR / AI / PDF")).clicked() {
         st.status = "Pilih file di dialog…".to_string();
         if let Err(e) = app.run("file.open", json!({})) {
             st.status = format!("Gagal membuka file: {e}");
         }
     }
 
-    ui.separator();
-    if ui.button("Cetak via gocetak").clicked() {
+    ui.add_space(6.0);
+    let submit = egui::Button::new(RichText::new("Kirim ke gocetak & Checkout").strong().color(INK)).fill(LIME);
+    if ui.add_sized([ui.available_width(), 34.0], submit).clicked() {
         st.status = "Mengekspor PDF…".to_string();
         match app.run("document.export", json!({ "format": "pdf" })) {
             Ok(v) => match base64_of(&v) {
                 Some(pdf) => {
+                    let finishing: Vec<String> = addons.iter().filter(|a| st.selected_addons.contains(&a.id)).map(|a| a.name.clone()).collect();
+                    let addon_json: Vec<Value> = addons
+                        .iter()
+                        .filter(|a| st.selected_addons.contains(&a.id))
+                        .map(|a| {
+                            json!({
+                                "name": a.name,
+                                "basis": a.basis,
+                                "price": a.price,
+                                "amount": if a.basis == "per_unit" { a.price * st.qty } else { a.price },
+                            })
+                        })
+                        .collect();
                     let meta = json!({
-                        "fileName": format!("draw-{}.pdf", preset.slug),
-                        "productSlug": preset.slug,
-                        "productName": preset.product,
+                        "fileName": format!("draw-{}.pdf", product.slug),
+                        "productSlug": product.slug,
+                        "productName": product.name,
                         "qty": st.qty,
+                        "unitPrice": variant.price,
+                        "addonsTotal": addon_total,
                         "specs": {
-                            "ukuran": preset.label,
-                            "satuan": preset.unit,
+                            "ukuran": variant.name,
+                            "satuan": if variant.unit.is_empty() { product.unit } else { variant.unit.clone() },
                             "jumlah": st.qty,
-                            "produk": preset.product,
+                            "produk": product.name,
+                            "finishing": finishing.join(", "),
+                            "addons": addon_json,
                         },
                     });
                     st.status = match crate::gocetak_order::order(pdf, meta) {
@@ -136,7 +406,4 @@ pub fn show(app: &mut VectorcraftApp, ui: &mut Ui) {
     if !st.status.is_empty() {
         ui.label(&st.status);
     }
-    ui.label("Harga estimasi nasional. Harga final & ongkir dikonfirmasi admin via WhatsApp.");
-
-    ui.ctx().data_mut(|d| d.insert_temp(memory, st));
 }

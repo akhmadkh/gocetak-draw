@@ -24,16 +24,12 @@ pub fn discord_button(app: &mut VectorcraftApp, ui: &mut Ui) {
     }
 }
 
-/// The website, app page and GitHub links as (English label, URL), in that order: the one source
-/// About and Home list them from.
-pub fn link_urls(app: &mut VectorcraftApp) -> [(&'static str, String); 3] {
+/// The website and app page links as (English label, URL), in that order: the one source
+/// About and Home list them from. The source repository is deliberately not listed.
+pub fn link_urls(app: &mut VectorcraftApp) -> [(&'static str, String); 2] {
     let l = app.session.execute("help.links", &serde_json::json!({})).unwrap_or_default();
     let url = |k: &str| l[k].as_str().unwrap_or("").to_string();
-    [
-        (tl!("gocetak.id"), url("website")),
-        (tl!("gocetak Draw"), url("appPage")),
-        (tl!("Source code on GitHub"), url("github")),
-    ]
+    [(tl!("gocetak.id"), url("website")), (tl!("gocetak Draw"), url("appPage"))]
 }
 
 #[cfg(test)]
@@ -83,7 +79,7 @@ mod tests {
         crate::i18n::set_current(crate::i18n::Lang::EN);
         let mut app = VectorcraftApp::new(vectorcraft_engine::Session::new(), Default::default());
         let links = link_urls(&mut app);
-        assert_eq!(links.each_ref().map(|(label, _)| *label), ["ArtCraft website", "VectorCraft on getartcraft.com", "Source code on GitHub"]);
+        assert_eq!(links.each_ref().map(|(label, _)| *label), ["gocetak.id", "gocetak Draw"]);
         for (label, url) in &links {
             assert!(url.starts_with("https://"), "{label}: {url}");
         }

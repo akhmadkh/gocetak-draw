@@ -8881,6 +8881,7 @@ dependencies = [
  "egui_extras",
  "egui_kittest",
  "image",
+ "js-sys",
  "log",
  "rustix 1.1.6",
  "serde",
@@ -8905,7 +8906,9 @@ dependencies = [
  "vectorcraft-text",
  "vectorcraft-three-d",
  "vectorcraft-tools",
+ "wasm-bindgen",
  "wat",
+ "web-sys",
  "web-time",
 ]
 

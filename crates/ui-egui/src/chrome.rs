@@ -13,8 +13,8 @@ use craft::ui::layout_components::Row;
 use craft::ui::primitives::IconSpec;
 use craft::ui::runtime::windows::{WindowAction, WindowHost};
 use craft::ui::shell::{Frame, Title, TitleBar};
-use craft::ui::style::{SurfaceKind, Variant};
-use egui::Ui;
+use craft::ui::style::{DataColor, SurfaceKind, Variant};
+use egui::{Color32, Ui};
 use serde_json::json;
 
 use crate::state::{ROTATE_VIEW_ANGLES, zoom_label};
@@ -50,6 +50,8 @@ const PALETTE: &str = "help.commandPalette";
 /// A control of the bar's trailing group.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Trailing {
+    /// The gocetak print shortcut.
+    Print,
     /// The Safe Mode label, shown only in Safe Mode.
     Safe,
     /// The community button.
@@ -62,7 +64,7 @@ enum Trailing {
 
 impl Trailing {
     /// The controls in the order they are drawn.
-    const SHOWN: [Trailing; 4] = [Trailing::Discord, Trailing::Search, Trailing::Safe, Trailing::Switcher];
+    const SHOWN: [Trailing; 5] = [Trailing::Print, Trailing::Discord, Trailing::Search, Trailing::Safe, Trailing::Switcher];
 
     /// The rank the bar gives it up in, lowest first: Discord, then the search. Each is also in a menu, so a hidden one
     /// goes nowhere. Safe Mode and the switcher always show.
@@ -70,13 +72,22 @@ impl Trailing {
         match self {
             Trailing::Discord => Some(1),
             Trailing::Search => Some(2),
-            Trailing::Safe | Trailing::Switcher => None,
+            Trailing::Print | Trailing::Safe | Trailing::Switcher => None,
         }
     }
 
     /// Shows the control.
     fn show(self, app: &mut VectorcraftApp, ui: &mut Ui) {
         match self {
+            Trailing::Print => {
+                let icon = IconSpec::svg(IconId::new("printer")).data_color(DataColor::new(Color32::from_rgb(0xD4, 0xF3, 0x6B)));
+                let shown = Button::new(tl!("Cetak")).icon(icon).tooltip(tl!("Buka panel gocetak")).show(ui);
+                if shown.clicks > 0
+                    && let Err(e) = crate::panel_docking::reveal_panel(app, "gocetak")
+                {
+                    app.status(e);
+                }
+            }
             Trailing::Safe => {
                 let shown = Button::new(tl!("Safe Mode")).variant(Variant::GHOST).tooltip(tl!("Safe Mode…")).show(ui);
                 if shown.clicks > 0 {
@@ -143,7 +154,7 @@ pub fn app_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
     let start = |ui: &mut Ui, _: &mut BodyCx<'_>| leading(ui, &mut app.borrow_mut());
     let end = |ui: &mut Ui, _: &mut BodyCx<'_>| trailing(ui, &mut app.borrow_mut());
     // A nightly's window and Dock entry carry its own name, so they never read as the stable app's.
-    let title = if crate::os_window::stable_services_allowed() { tl!("VectorCraft") } else { crate::os_window::name() };
+    let title = crate::os_window::name();
     let out = if titled {
         TitleBar::new().surface(SurfaceKind::Background).show_titled(ui, Title::new(title), start, end)
     } else {
