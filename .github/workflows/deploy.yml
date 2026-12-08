@@ -1,0 +1,90 @@
+name: deploy-r2
+
+on:
+  workflow_run:
+    workflows: ["web"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to deploy (kosong = build terbaru)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      R2_BUCKET: gocetak-draw
+    steps:
+      - name: Resolve release tag
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+          RUN_TAG: ${{ github.event_name == 'workflow_run' && format('build-{0}', github.event.workflow_run.run_number) || '' }}
+        run: |
+          set -euo pipefail
+          TAG="$INPUT_TAG"
+          if [ -z "$TAG" ]; then TAG="$RUN_TAG"; fi
+          if [ -z "$TAG" ]; then
+            TAG=$(gh release list --limit 30 --json tagName --jq '.[].tagName' | grep '^build-' | head -1)
+          fi
+          if [ -z "$TAG" ]; then echo "No build release found" >&2; exit 1; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Deploying $TAG"
+
+      - name: Check deploy credentials
+        id: creds
+        run: |
+          if [ -n "${CLOUDFLARE_API_TOKEN:-}" ] && [ -n "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID belum diisi; deploy R2 dilewati."
+          fi
+
+      - name: Download build asset
+        if: steps.creds.outputs.ok == 'true'
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 -o web.zip \
+            "https://github.com/${GITHUB_REPOSITORY}/releases/download/${{ steps.tag.outputs.tag }}/gocetak-draw-web.zip"
+          mkdir -p dist
+          unzip -q web.zip -d dist
+
+      - name: Install Wrangler
+        if: steps.creds.outputs.ok == 'true'
+        run: npm install -g wrangler@4.115.0
+
+      - name: Upload to R2
+        if: steps.creds.outputs.ok == 'true'
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          find . -type f ! -name '.trunk-lock' | sed 's#^\./##' | while IFS= read -r f; do
+            case "$f" in
+              *.html) ct='text/html; charset=utf-8' ;;
+              *.js) ct='application/javascript; charset=utf-8' ;;
+              *.wasm) ct='application/wasm' ;;
+              *.png) ct='image/png' ;;
+              *.css) ct='text/css; charset=utf-8' ;;
+              *.json) ct='application/json' ;;
+              *.svg) ct='image/svg+xml' ;;
+              *.woff2) ct='font/woff2' ;;
+              *.txt) ct='text/plain; charset=utf-8' ;;
+              *) ct='application/octet-stream' ;;
+            esac
+            echo "Uploading $f"
+            wrangler r2 object put "$R2_BUCKET/$f" --file "$f" --content-type "$ct" --remote -y
+          done
