@@ -156,7 +156,7 @@ fn applicable<'a>(addons: &'a [Addon], product: &Product) -> Vec<&'a Addon> {
     addons
         .iter()
         .filter(|a| {
-            a.product_slug.as_deref().is_none_or(|slug| slug == product.slug) && a.applies_to.as_deref().is_none_or(|slug| slug == product.slug)
+            a.product_slug.as_deref().is_none_or(|slug| slug == product.slug) || a.applies_to.as_deref().is_some_and(|slug| slug == product.slug)
         })
         .collect()
 }
