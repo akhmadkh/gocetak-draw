@@ -34,5 +34,21 @@
 <body>
   <canvas id="vectorcraft_canvas"></canvas>
   <div id="vectorcraft_loading">Loading gocetak Draw&hellip;</div>
+  <script>
+    window.gocetakOrder = async function (pdfBase64, meta) {
+      try {
+        const res = await fetch('https://gocetak.id/api/draw/order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.assign({}, meta, { pdfBase64: pdfBase64 })),
+        });
+        const data = await res.json();
+        if (!data.success) { alert(data.error || 'Gagal membuat pesanan'); return; }
+        window.location.href = data.checkoutUrl;
+      } catch (e) {
+        alert('Gagal menghubungi gocetak: ' + e);
+      }
+    };
+  </script>
 </body>
 </html>

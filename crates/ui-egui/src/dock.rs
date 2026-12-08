@@ -19,6 +19,7 @@ pub(crate) fn panel_body(app: &mut VectorcraftApp, ui: &mut Ui, id: &str) {
         Some(DockTab::Properties) => panels::properties::show(app, ui),
         Some(DockTab::Layers) => memoized(app, ui, id, layers_body),
         Some(DockTab::Libraries) => panels::libraries(app, ui),
+        Some(DockTab::Gocetak) => panels::gocetak::show(app, ui),
         None if matches!(
             id,
             "align"

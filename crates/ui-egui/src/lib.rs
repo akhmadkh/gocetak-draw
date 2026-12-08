@@ -29,6 +29,7 @@ pub mod addons;
 pub mod agents;
 pub mod background;
 mod brand;
+mod gocetak_order;
 pub mod canvas;
 pub mod chrome;
 pub mod community;

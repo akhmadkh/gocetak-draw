@@ -271,6 +271,7 @@ pub enum DockTab {
     Properties,
     Layers,
     Libraries,
+    Gocetak,
 }
 
 impl DockTab {
@@ -280,10 +281,11 @@ impl DockTab {
             DockTab::Properties => ("properties", "Properties", "dc-options"),
             DockTab::Layers => ("layers", "Layers", "layers"),
             DockTab::Libraries => ("libraries", "Libraries", "library"),
+            DockTab::Gocetak => ("gocetak", "gocetak", "printer"),
         }
     }
 
-    pub const ALL: [DockTab; 3] = [DockTab::Properties, DockTab::Layers, DockTab::Libraries];
+    pub const ALL: [DockTab; 4] = [DockTab::Properties, DockTab::Layers, DockTab::Libraries, DockTab::Gocetak];
 
     /// The tab whose panel id is `id`.
     pub fn from_id(id: &str) -> Option<DockTab> {

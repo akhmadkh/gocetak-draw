@@ -22,6 +22,7 @@ pub mod discover;
 pub mod doc_info;
 pub mod flattener_preview;
 pub mod glyphs;
+pub mod gocetak;
 pub mod gradient;
 pub mod graphic_styles;
 pub mod history;
