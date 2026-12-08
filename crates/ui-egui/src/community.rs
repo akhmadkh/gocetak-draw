@@ -12,13 +12,13 @@ use egui::{Color32, Ui};
 use crate::VectorcraftApp;
 
 /// Discord's brand colour (a colour, not a logo).
-const DISCORD: Color32 = Color32::from_rgb(0x58, 0x65, 0xF2);
+const DISCORD: Color32 = Color32::from_rgb(0x25, 0xD3, 0x66);
 
 /// The Discord button: the app's filled push button with no edge, as production's app bar drew it, with Discord's colour
 /// on its icon alone. It opens the community link.
 pub fn discord_button(app: &mut VectorcraftApp, ui: &mut Ui) {
     let icon = IconSpec::svg(IconId::new("message-circle")).data_color(DataColor::new(DISCORD));
-    let shown = Button::new(tl!("Discord")).icon(icon).tooltip(tl!("Join the ArtCraft community on Discord (discord.gg/artcraft)")).show(ui);
+    let shown = Button::new(tl!("WhatsApp")).icon(icon).tooltip(tl!("Chat admin gocetak via WhatsApp (wa.me/628815884444)")).show(ui);
     if shown.clicks > 0 {
         app.open_link("help.discord");
     }
@@ -30,8 +30,8 @@ pub fn link_urls(app: &mut VectorcraftApp) -> [(&'static str, String); 3] {
     let l = app.session.execute("help.links", &serde_json::json!({})).unwrap_or_default();
     let url = |k: &str| l[k].as_str().unwrap_or("").to_string();
     [
-        (tl!("ArtCraft website"), url("website")),
-        (tl!("VectorCraft on getartcraft.com"), url("appPage")),
+        (tl!("gocetak.id"), url("website")),
+        (tl!("gocetak Draw"), url("appPage")),
         (tl!("Source code on GitHub"), url("github")),
     ]
 }
