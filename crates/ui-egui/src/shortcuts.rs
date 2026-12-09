@@ -54,8 +54,9 @@ pub(crate) fn run_fired(app: &mut VectorcraftApp, ctx: &egui::Context, fired: &F
         None => &fired.command,
     };
     // Operator single-letter/chord actions stay out of text fields and the Type tool's editor.
+    let text_field_focused = ctx.memory(|m| m.focused().is_some_and(|id| egui::TextEdit::load_state(ctx, id).is_some()));
     if fired.source == FireSource::Key
-        && (ctx.egui_wants_keyboard_input() || app.session.tool_wants_text())
+        && (text_field_focused || app.session.tool_wants_text())
         && matches!(command.id.as_str(), "object.align" | "object.centerOnPage" | "object.group" | "object.ungroup" | "edit.duplicate")
     {
         return;
