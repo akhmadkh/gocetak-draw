@@ -1222,10 +1222,21 @@ fn operator_align_keys_center_page_and_duplicate_use_the_existing_commands() {
     app.session.execute("select.set", &json!({"ids": [first, second]})).unwrap();
     let ctx = ready(&mut app);
     focus_canvas(&mut app, &ctx);
+    let lookup = craft::ui::runtime::commands::keymap(&ctx).and_then(|km| {
+        match km.lookup(&crate::keymap::stored::parse_vc("L").unwrap(), false, &craft::keymap::Active::NONE) {
+            craft::keymap::Lookup::Run(c) => Some(c.key()),
+            _ => None,
+        }
+    });
     let before_tool = app.session.tool_id().to_owned();
     key_frame(&mut app, &ctx, tap(Key::L, Modifiers::NONE));
     let x0 = |app: &VectorcraftApp, id: u64| app.session.active().unwrap().doc.node(NodeId(id)).unwrap().geometric_bounds().unwrap().x0;
-    assert!((x0(&app, first) - x0(&app, second)).abs() < 1e-6, "L aligns the left edges (tool {} -> {})", before_tool, app.session.tool_id());
+    assert!(
+        (x0(&app, first) - x0(&app, second)).abs() < 1e-6,
+        "L aligns the left edges (lookup {lookup:?}, tool {} -> {})",
+        before_tool,
+        app.session.tool_id()
+    );
 
     key_frame(&mut app, &ctx, tap(Key::P, Modifiers::NONE));
     let a = app.session.active().unwrap().doc.node(NodeId(first)).unwrap().geometric_bounds().unwrap();
