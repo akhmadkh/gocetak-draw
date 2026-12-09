@@ -60,6 +60,19 @@ pub(crate) fn run_fired(app: &mut VectorcraftApp, ctx: &egui::Context, fired: &F
     {
         return;
     }
+    // The operator layer runs these engine commands directly: the operator catalog rows are not menu
+    // rows, so menu-target resolution would otherwise leave them without an effect.
+    if fired.source == FireSource::Key
+        && matches!(command.id.as_str(), "object.align" | "object.centerOnPage" | "object.group" | "object.ungroup" | "edit.duplicate")
+        && let Err(e) = app.session.execute(&command.id, shortcut_params(command))
+    {
+        app.status(e);
+    }
+    if fired.source == FireSource::Key
+        && matches!(command.id.as_str(), "object.align" | "object.centerOnPage" | "object.group" | "object.ungroup" | "edit.duplicate")
+    {
+        return;
+    }
     // A palette pick of a dimmed result runs nothing and says why; one that ran, opened its dialog
     // or chose its tool is counted.
     let picked = fired.source == FireSource::Palette;
