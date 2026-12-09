@@ -56,13 +56,13 @@ Dijalankan di `/Users/mac-095096/gocetak-draw` pada commit `2561695`:
 Bukti lengkap ada di `docs/gocetak-audit.md` §8. Ringkas:
 
 1. **Pertahankan** `LICENSE-MIT`, `LICENSE-APACHE`, `NOTICE`, `ASSETS.md`, `licenses/`, dan lisensi aset pihak ketiga.
-2. **Jangan mengubah** `NOTICE` upstream secara destruktif; tambahkan notice GoCetak Draw terpisah (mis. `NOTICE-gocetak.md`) yang menyatakan:
+2. **DONE**: `NOTICE` upstream dipertahankan; `NOTICE-gocetak.md` ditambahkan dan menyatakan:
    - GoCetak Draw adalah versi modifikasi dari VectorCraft.
    - Copyright (c) 2026 ArtCraft Team dan kontributor VectorCraft; MIT OR Apache-2.0.
    - Tidak berafiliasi/didinajui ArtCraft.
-3. **Hapus/ganti ArtCraft Marks** dari fork: `docs/brand/` dan logo pada `README.md`. Brand license mewajibkan ini untuk distribusi fork.
+3. **DONE**: ArtCraft mark images di `docs/brand/` telah dihapus; `README.md` diganti dan tidak lagi memakai logo/marka ArtCraft; `NOTICE-gocetak.md` ditambahkan. `docs/brand/LICENSE-brand.txt` dipertahankan hanya sebagai teks lisensi/provenance.
 4. Jangan memakai “ArtCraft” sebagai nama produk, domain, logo, atau marketing. Plain text “based on VectorCraft by the ArtCraft team” diperbolehkan.
-5. Ganti app icon/story mark upstream bila masih dipakai pada build yang didistribusikan; pastikan aset baru milik sendiri dan provenance dicatat.
+5. Runtime web sudah memakai ikon GoCetak. Ikon desktop upstream tetap ada di source sebagai aset MIT/Apache; penggantian seluruh format ikon desktop dicatat sebagai follow-up branding di Fase 3 (bukan mark ArtCraft).
 6. Kembalikan atribusi plain-text di About/credits atau halaman notices; atribusi ini tidak boleh menampilkan logo/marka ArtCraft.
 7. Ini bukan nasihat hukum; distribusi komersial memerlukan review legal.
 
