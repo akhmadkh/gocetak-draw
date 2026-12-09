@@ -23,6 +23,26 @@ pub enum Unit {
     Ha,
 }
 
+/// Millimetres in document points (72 points per inch).
+pub fn mm_to_points(mm: f64) -> f64 {
+    Unit::Millimeters.to_pt(mm)
+}
+
+/// Document points in millimetres.
+pub fn points_to_mm(pt: f64) -> f64 {
+    Unit::Millimeters.from_pt(pt)
+}
+
+/// Centimetres in document points.
+pub fn cm_to_points(cm: f64) -> f64 {
+    Unit::Centimeters.to_pt(cm)
+}
+
+/// Document points in centimetres.
+pub fn points_to_cm(pt: f64) -> f64 {
+    Unit::Centimeters.from_pt(pt)
+}
+
 impl Unit {
     pub const ALL: [Unit; 10] = [
         Unit::Points,

@@ -66,6 +66,7 @@ pub use pixels::{GraySource, MAX_RASTER_ALLOC, PixelPick, header_size};
 pub mod placed_document;
 pub mod plugin_data;
 pub mod ppi;
+pub mod print;
 pub mod profiles;
 pub mod puppet;
 pub mod range;
@@ -180,7 +181,10 @@ use limits::MAX_NEXT_ID;
 pub use limits::{DocError, FORMAT_VERSION, MAX_COORD};
 pub use records::{ImageBlob, MaskEdit, NewArtIds, SavedSelection, SavedView, SvgFilter, Symbol, SymbolEdit};
 pub use stored_art::{StoredPlace, StoredRoot};
-pub use units::{ColorMode, Unit, arithmetic_signs, ascii_digits, ascii_digits_one_number, decimal_point, finite_in_every_unit, parse_number};
+pub use units::{
+    ColorMode, Unit, arithmetic_signs, ascii_digits, ascii_digits_one_number, cm_to_points, decimal_point, finite_in_every_unit, mm_to_points,
+    parse_number, points_to_cm, points_to_mm,
+};
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Document {
