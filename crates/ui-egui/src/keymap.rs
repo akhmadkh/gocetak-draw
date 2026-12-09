@@ -232,7 +232,6 @@ fn operator_catalog_defs() -> Vec<CommandDef> {
         (align(json!({"vertical":"bottom"})), "Operator Align Bottom"),
         (align(json!({"horizontal":"center"})), "Operator Align Center H"),
         (align(json!({"vertical":"center"})), "Operator Align Center V"),
-        (CommandRef::new("object.centerOnPage"), "Center on Page"),
     ]
     .into_iter()
     .map(|(command, label)| CommandDef::new(command, label, Scope::app()).with_path(vec!["Operator Cetak".into(), label.into()]))
