@@ -2,6 +2,10 @@
 //! The page starts the fetch before the editor; this module only observes it and can ask for a retry.
 
 /// What the page has for the catalog.
+///
+/// `Pending` and `Ready` are constructed only by the browser bootstrap; native builds expose only
+/// `Failed`, so the test build sees those variants as dead code.
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 #[derive(Clone, Debug)]
 pub enum CatalogState {
     /// The page is still fetching.
