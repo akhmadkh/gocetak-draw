@@ -1628,7 +1628,7 @@ fn ui_inspect_hides_a_library_panels_path_in_shortcut_overrides() {
     let real = format!("panel:library:swatches:loaded/{}", s(base.join("outside/b.svg")));
     let mut overrides = craft::keymap::Overrides::new();
     overrides.insert(real, vec!["Cmd+Alt+Shift+F7".to_owned()]);
-    app.ui.shortcut_sets.save_as("Mine", overrides, &crate::shortcut_editor::BUILTINS).unwrap();
+    app.ui.shortcut_sets.save_as("Mine", overrides, &*crate::shortcut_editor::BUILTINS).unwrap();
     let r = request(&mut app, &tx, "ui.inspect", json!({}));
     let shown = "panel:library:swatches:loaded/b.svg";
     // The sets are saved in the keymap's own form: a list of named sets, each a list of overrides.
