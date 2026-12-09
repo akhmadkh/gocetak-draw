@@ -64,9 +64,9 @@ pub(crate) fn run_fired(app: &mut VectorcraftApp, ctx: &egui::Context, fired: &F
     // rows, so menu-target resolution would otherwise leave them without an effect.
     if fired.source == FireSource::Key
         && matches!(command.id.as_str(), "object.align" | "object.centerOnPage" | "object.group" | "object.ungroup" | "edit.duplicate")
-        && let Err(e) = app.session.execute(&command.id, shortcut_params(command))
+        && let Err(e) = app.session.execute(&command.id, &shortcut_params(command))
     {
-        app.status(e);
+        app.status(e.to_string());
     }
     if fired.source == FireSource::Key
         && matches!(command.id.as_str(), "object.align" | "object.centerOnPage" | "object.group" | "object.ungroup" | "edit.duplicate")
