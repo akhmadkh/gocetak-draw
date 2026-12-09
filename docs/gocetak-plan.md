@@ -10,7 +10,7 @@ Aturan: fase dikerjakan berurutan; satu fase = satu gate verifikasi; commit terp
 | Fase | Status | Commit | Catatan |
 |---|---|---|---|
 | 0 — Audit | **SELESAI — GATE PASS; lisensi remediated** | `8c603f6`, `d92344f` | fmt/check/build/doc-test lulus; targeted UI tests PASS; cache test binary aktif; ArtCraft marks/README/notice sudah diremediasi. |
-| 1 — mm/cm, halaman cetak, nudge | **IN PROGRESS** | — | Modul print/unit + test; UI property bar menyusul Fase 3. |
+| 1 — mm/cm, halaman cetak, nudge | **DONE** | `8d353bb` | Model `doc::print`, media preset, unit helper, nudge model; targeted UI tests PASS; web build sengaja di-skip. |
 | 2 — keymap layer & mouse | **BELUM** | — | Bergantung Fase 1. |
 | 3 — workspace chrome | **BELUM** | — | Bergantung Fase 2. |
 | 4 — alat harian & convert to curves | **BELUM** | — | Bergantung Fase 3. |
@@ -84,6 +84,32 @@ Bukti lengkap ada di `docs/gocetak-audit.md` §8. Ringkas:
 ### Risiko
 - Jangan menyimpan mm ke model; jangan mengganti artboard rect.
 - Jangan membuat undo step untuk perubahan view-only.
+
+### Hasil Fase 1 — gate lulus
+
+**File**
+- `crates/doc/src/print.rs` — `PrintPage`, `PrintAreaMm`, `PageOrientation`, `MediaPreset`, `NudgeSettings`.
+- `crates/doc/src/units.rs` + `lib.rs` — `mm_to_points`, `points_to_mm`, `cm_to_points`, `points_to_cm`.
+- `.github/workflows/web.yml` — job web bisa di-skip dengan commit `[skip web]`.
+- Tidak ada perubahan toolbar/panel; engine geometri tidak disentuh.
+
+**Perintah dan hasil asli**
+| Perintah | Hasil |
+|---|---|
+| `cargo fmt --all -- --check` | PASS |
+| `cargo check -p vectorcraft-doc` | PASS |
+| `cargo check -p vectorcraft-web --target wasm32-unknown-unknown` | PASS |
+| `cargo build -p vectorcraft-web --target wasm32-unknown-unknown --release` | PASS (12m 17s lokal) |
+| `cargo test -p vectorcraft-doc --lib --release` | PASS: 827 passed, 0 failed, 2 ignored |
+| `ui-tests` GitHub run `48282099401` (`keymap`, `shortcut`, `focus`, `undo`, `align`) | PASS |
+| `web` run `48282099570` | SKIPPED via `[skip web]` (intentional) |
+| `deploy-r2` run `48282111944` | SKIPPED (no web artifact) |
+
+**Batasan yang belum beres**
+- Nilai **area cetak efektif A3+** tidak ada di sumber; model menyimpan field terpisah tetapi default-nya sama dengan media. Nilai ini harus diisi operator/Phase 3; tidak ditebak.
+- `PrintPage`/preset belum tampil di property bar; binding UI ke `PrintPage` masuk Fase 3.
+- `NudgeSettings` sudah menjadi model mm (1/10/0.1), tetapi shortcut yang ada masih memakai preferensi `keyboard_increment` (disimpan dalam point) dan Shift ×10. Property bar Fase 3 akan menampilkan/mengatur `nudgeMm`.
+- Full UI suite penuh belum dijalankan; targeted regression lulus.
 
 ## Fase 2 — keymap layer & mouse
 
