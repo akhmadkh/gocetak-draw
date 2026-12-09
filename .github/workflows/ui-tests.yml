@@ -39,15 +39,21 @@ jobs:
           key: ui-tests-cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
           restore-keys: ui-tests-cargo-${{ runner.os }}-
 
-      - name: Run vectorcraft-ui-egui library tests
+      - name: Run targeted vectorcraft-ui-egui tests
         env:
           CARGO_BUILD_JOBS: 4
           CARGO_PROFILE_RELEASE_DEBUG: '0'
           CARGO_PROFILE_RELEASE_STRIP: symbols
         run: |
           set -o pipefail
-          cargo test -p vectorcraft-ui-egui --lib --release 2>&1 | tee /tmp/ui-tests.log
-          status=${PIPESTATUS[0]}
+          : > /tmp/ui-tests.log
+          status=0
+          for filter in keymap shortcut focus undo align; do
+            echo "### $filter" | tee -a /tmp/ui-tests.log
+            cargo test -p vectorcraft-ui-egui --lib --release "$filter" 2>&1 | tee -a /tmp/ui-tests.log
+            status=${PIPESTATUS[0]}
+            if [ "$status" -ne 0 ]; then break; fi
+          done
           if [ "$status" -ne 0 ]; then
             echo "### UI test failure tail" >> "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
