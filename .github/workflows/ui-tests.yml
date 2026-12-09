@@ -15,8 +15,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ui-tests-${{ github.ref }}
-  cancel-in-progress: true
+  group: ui-tests-${{ github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   test:
