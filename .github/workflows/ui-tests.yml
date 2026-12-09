@@ -30,14 +30,13 @@ jobs:
         with:
           toolchain: 1.100.0
 
-      - name: Cache cargo registry
-        uses: actions/cache@v4
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
         with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-          key: ui-tests-cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
-          restore-keys: ui-tests-cargo-${{ runner.os }}-
+          key: ui-tests
+          cache-targets: "true"
+          cache-all-crates: "true"
+          cache-on-failure: "true"
 
       - name: Run targeted vectorcraft-ui-egui tests
         env:
