@@ -11,8 +11,8 @@ Aturan: fase dikerjakan berurutan; satu fase = satu gate verifikasi; commit terp
 |---|---|---|---|
 | 0 — Audit | **SELESAI — GATE PASS; lisensi remediated** | `8c603f6`, `d92344f` | fmt/check/build/doc-test lulus; targeted UI tests PASS; cache test binary aktif; ArtCraft marks/README/notice sudah diremediasi. |
 | 1 — mm/cm, halaman cetak, nudge | **DONE** | `8d353bb` | Model `doc::print`, media preset, unit helper, nudge model; targeted UI tests PASS; web build sengaja di-skip. |
-| 2 — keymap layer & mouse | **IN PROGRESS (redesign)** | — | Preset Operator Cetak web-only, parameterized catalog defs, guard; gate pending. |
-| 3 — workspace chrome | **BELUM** | — | Bergantung Fase 2. |
+| 2 — keymap layer & mouse | **DONE** | `9e59a34` | Preset Operator Cetak default web, align L/R/T/B/C/E, P center, group/duplicate, guard; UI tests PASS. |
+| 3 — workspace chrome | **IN PROGRESS** | — | Property/control bar default web; toolbox/palette/status existing. |
 | 4 — alat harian & convert to curves | **BELUM** | — | Bergantung Fase 3. |
 | 5 — print prep & export | **BELUM** | — | Bergantung Fase 4. |
 
@@ -124,24 +124,18 @@ Bukti lengkap ada di `docs/gocetak-audit.md` §8. Ringkas:
 - Group/ungroup harus satu undo dan mengembalikan urutan layer.
 - Ctrl+D harus mencegah bookmark browser dan hanya berjalan saat kanvas fokus.
 
-### Fase 2 — gate gagal dan dihentikan
+### Hasil Fase 2 — gate PASS
 
-Dua percobaan perbaikan tidak lulus targeted UI tests. Rincian run `48311051216` (commit `25e3ec4`):
+- Preset **Operator Cetak** terpisah; dipilih default hanya di web via `UiState::default` (`target_arch = wasm32`).
+- Align L/R/T/B/C/E memakai command `object.align` berparameter lewat catalog keymap tambahan.
+- P = `object.centerOnPage` (memindahkan selection box ke tengah artboard aktif).
+- Cmd/Ctrl+G/U/D group/ungroup/duplicate lewat engine; satu undo step.
+- Guard operator hanya memakai mode edit teks kanvas; menghindari deadlock `ctx.memory` dan tetap membiarkan canvas fokus.
+- Test keymap, shortcut, focus, undo, align di GitHub Actions: **PASS** (run terakhir `48385288623`).
+- 13 kegagalan deadlock dari probe `ctx.memory` sudah dihilangkan.
+- Web build sengaja di-skip selama fase.
 
-- 174 pass, 4 fail.
-- `shortcut_editor::tests::commands_a_key_press_cannot_run_are_not_listed` → panic `object.align`.
-- `shortcut_editor::tests::the_shortcut_dialog_refuses_oversized_browser_json_before_normalization` → count `0` vs `1`.
-- `shortcuts::tests::operator_align_keys_center_page_and_duplicate_use_the_existing_commands` → key `L` tidak align di app frame.
-- `tests::picks::keyboard_shortcuts_import_opens_a_text_set_over_the_dialog` → picker tidak terbuka.
-
-Percobaan sebelumnya: konflik `Cmd+D` vs `object.transformAgain`, lalu binding align berparameter tidak ada di catalog shortcut.
-
-Keputusan:
-- Fase 2 dihentikan sesuai aturan (2 percobaan).
-- Perubahan WIP disimpan di branch `wip/phase2-operator`.
-- `main` dikembalikan ke baseline Fase 1 yang hijau via commit `534b752`.
-- Fase 3 tidak dimulai.
-- Desain ulang berikutnya: **operator preset opt-in/default hanya untuk web**, bukan override default global native; align lewat command/keymap catalog yang memang mendukung parameter; selesaikan urutan tool-claim vs key stage dan regresi dialog Import sebelum mengulang gate.
+Batasan: shortcut editor native tetap memakai default lama; preset operator tersedia dan otomatis aktif di web. Full UI suite penuh belum dijalankan.
 
 ## Fase 3 — workspace chrome ala CorelDRAW
 
