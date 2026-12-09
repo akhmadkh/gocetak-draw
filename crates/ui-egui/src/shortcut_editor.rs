@@ -36,15 +36,14 @@ pub static BUILTINS: LazyLock<[(&str, Overrides); 2]> = LazyLock::new(|| [(PRESE
 /// The default operator-cetak layer: single-key alignment, page centring, grouping and duplicate.
 /// Tool shortcuts that use the same single keys are cleared; the tools stay in the toolbox/menu.
 fn operator_overrides() -> Overrides {
-    let align = |params: Value| craft::keymap::CommandRef::with_params("object.align", params).key();
     let mut map = serde_json::Map::new();
     for (key, chord) in [
-        (align(json!({"horizontal": "left"})), "L"),
-        (align(json!({"horizontal": "right"})), "R"),
-        (align(json!({"vertical": "top"})), "T"),
-        (align(json!({"vertical": "bottom"})), "B"),
-        (align(json!({"horizontal": "center"})), "C"),
-        (align(json!({"vertical": "center"})), "E"),
+        ("object.alignLeft".to_string(), "L"),
+        ("object.alignRight".to_string(), "R"),
+        ("object.alignTop".to_string(), "T"),
+        ("object.alignBottom".to_string(), "B"),
+        ("object.alignCenterH".to_string(), "C"),
+        ("object.alignCenterV".to_string(), "E"),
         ("object.centerOnPage".to_string(), "P"),
         ("object.group".to_string(), "Cmd+G"),
         ("object.ungroup".to_string(), "Cmd+U"),

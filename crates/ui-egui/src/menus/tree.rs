@@ -196,16 +196,16 @@ fn built_in_tree(english_names: bool, listed: &Listed) -> Vec<(&'static str, Vec
                 sub(
                     "Align",
                     vec![
-                        cp("Horizontal Align Left", "object.align", json!({"horizontal": "left"})),
-                        cp("Horizontal Align Center", "object.align", json!({"horizontal": "center"})),
-                        cp("Horizontal Align Right", "object.align", json!({"horizontal": "right"})),
+                        c("Horizontal Align Left", "object.alignLeft"),
+                        c("Horizontal Align Center", "object.alignCenterH"),
+                        c("Horizontal Align Right", "object.alignRight"),
                         Sep,
                         cp("Horizontal & Vertical Align Center", "object.align", json!({"horizontal": "center", "vertical": "center"})),
                         c("Center on Page", "object.centerOnPage"),
                         Sep,
-                        cp("Vertical Align Top", "object.align", json!({"vertical": "top"})),
-                        cp("Vertical Align Center", "object.align", json!({"vertical": "center"})),
-                        cp("Vertical Align Bottom", "object.align", json!({"vertical": "bottom"})),
+                        c("Vertical Align Top", "object.alignTop"),
+                        c("Vertical Align Center", "object.alignCenterV"),
+                        c("Vertical Align Bottom", "object.alignBottom"),
                         Sep,
                         // The Align panel's Align To choices, checked as the panel shows them.
                         c("Align to Selection", "align.toSelection"),

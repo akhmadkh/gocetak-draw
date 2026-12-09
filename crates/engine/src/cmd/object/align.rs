@@ -194,6 +194,21 @@ fn reference_rect(s: &Session, p: &Value, ids: &[NodeId], m: Measure) -> Result<
     }
 }
 
+/// Simple command forms for the operator keymap: each calls `object.align` with one direction.
+macro_rules! align_direction {
+    ($name:ident, $params:tt) => {
+        pub(super) fn $name(s: &mut Session, _p: &Value) -> Result<Value> {
+            align(s, &serde_json::json!($params))
+        }
+    };
+}
+align_direction!(align_left, {"horizontal": "left"});
+align_direction!(align_right, {"horizontal": "right"});
+align_direction!(align_top, {"vertical": "top"});
+align_direction!(align_bottom, {"vertical": "bottom"});
+align_direction!(align_hcenter, {"horizontal": "center"});
+align_direction!(align_vcenter, {"vertical": "center"});
+
 /// `object.centerOnPage`: move the whole selection together so its bounds' centre is the active
 /// artboard's centre. One undo step; nothing changes when the centre is already there.
 pub(super) fn center_on_page(s: &mut Session, p: &Value) -> Result<Value> {

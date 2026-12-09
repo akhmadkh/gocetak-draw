@@ -544,7 +544,7 @@ mod tests {
             _ => None,
         };
         for text in ["L", "R", "T", "B", "C", "E"] {
-            assert!(command(text).is_some_and(|k| k.starts_with("object.align")), "{text} is align");
+            assert!(command(text).is_some_and(|k| k.starts_with("object.align")), "{text} -> {:?}", command(text));
         }
         assert_eq!(command("P").as_deref(), Some("object.centerOnPage"));
         assert_eq!(command("Cmd+G").as_deref(), Some("object.group"));
