@@ -7,6 +7,9 @@ on:
       - '.github/workflows/**'
       - 'docs/**'
       - '**/*.md'
+      - 'crates/**/tests/**'
+      - 'crates/**/tests.rs'
+      - 'crates/**/tests_*.rs'
   workflow_dispatch:
 
 permissions:
@@ -19,7 +22,11 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
+    env:
+      CARGO_BUILD_JOBS: 4
+      CARGO_PROFILE_RELEASE_DEBUG: '0'
+      CARGO_PROFILE_RELEASE_STRIP: symbols
     steps:
       - uses: actions/checkout@v4
 
@@ -29,14 +36,13 @@ jobs:
           toolchain: 1.100.0
           target: wasm32-unknown-unknown
 
-      - name: Cache cargo registry
-        uses: actions/cache@v4
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
         with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-          key: cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
-          restore-keys: cargo-${{ runner.os }}-
+          key: web
+          cache-targets: "true"
+          cache-all-crates: "true"
+          cache-on-failure: "true"
 
       - name: Install trunk
         run: cargo install trunk --locked --version 0.22.2

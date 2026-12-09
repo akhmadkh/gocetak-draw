@@ -15,8 +15,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ui-tests-${{ github.run_id }}
-  cancel-in-progress: false
+  group: ui-tests-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -41,15 +41,16 @@ jobs:
       - name: Run targeted vectorcraft-ui-egui tests
         env:
           CARGO_BUILD_JOBS: 4
-          CARGO_PROFILE_RELEASE_DEBUG: '0'
-          CARGO_PROFILE_RELEASE_STRIP: symbols
+          CARGO_PROFILE_TEST_DEBUG: '0'
+          CARGO_PROFILE_TEST_STRIP: symbols
+          RUST_BACKTRACE: '1'
         run: |
           set -o pipefail
           : > /tmp/ui-tests.log
           status=0
           for filter in keymap shortcut focus undo align; do
             echo "### $filter" | tee -a /tmp/ui-tests.log
-            cargo test -p vectorcraft-ui-egui --lib --release "$filter" 2>&1 | tee -a /tmp/ui-tests.log
+            cargo test --color never -p vectorcraft-ui-egui --lib "$filter" 2>&1 | tee -a /tmp/ui-tests.log
             status=${PIPESTATUS[0]}
             if [ "$status" -ne 0 ]; then break; fi
           done
