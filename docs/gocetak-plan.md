@@ -11,7 +11,7 @@ Aturan: fase dikerjakan berurutan; satu fase = satu gate verifikasi; commit terp
 |---|---|---|---|
 | 0 — Audit | **SELESAI — GATE PASS; lisensi remediated** | `8c603f6`, `d92344f` | fmt/check/build/doc-test lulus; targeted UI tests PASS; cache test binary aktif; ArtCraft marks/README/notice sudah diremediasi. |
 | 1 — mm/cm, halaman cetak, nudge | **DONE** | `8d353bb` | Model `doc::print`, media preset, unit helper, nudge model; targeted UI tests PASS; web build sengaja di-skip. |
-| 2 — keymap layer & mouse | **BELUM** | — | Bergantung Fase 1. |
+| 2 — keymap layer & mouse | **BLOCKED / REVERTED** | WIP branch `wip/phase2-operator`; main `534b752` | 2 percobaan gagal gate; main kembali ke baseline Fase 1. |
 | 3 — workspace chrome | **BELUM** | — | Bergantung Fase 2. |
 | 4 — alat harian & convert to curves | **BELUM** | — | Bergantung Fase 3. |
 | 5 — print prep & export | **BELUM** | — | Bergantung Fase 4. |
@@ -123,6 +123,25 @@ Bukti lengkap ada di `docs/gocetak-audit.md` §8. Ringkas:
 - Perubahan keymap dapat mencuri single-key tool (P pen, T type, E eraser); harus ada scope/preset dan guard `egui_wants_keyboard_input`/contenteditable.
 - Group/ungroup harus satu undo dan mengembalikan urutan layer.
 - Ctrl+D harus mencegah bookmark browser dan hanya berjalan saat kanvas fokus.
+
+### Fase 2 — gate gagal dan dihentikan
+
+Dua percobaan perbaikan tidak lulus targeted UI tests. Rincian run `48311051216` (commit `25e3ec4`):
+
+- 174 pass, 4 fail.
+- `shortcut_editor::tests::commands_a_key_press_cannot_run_are_not_listed` → panic `object.align`.
+- `shortcut_editor::tests::the_shortcut_dialog_refuses_oversized_browser_json_before_normalization` → count `0` vs `1`.
+- `shortcuts::tests::operator_align_keys_center_page_and_duplicate_use_the_existing_commands` → key `L` tidak align di app frame.
+- `tests::picks::keyboard_shortcuts_import_opens_a_text_set_over_the_dialog` → picker tidak terbuka.
+
+Percobaan sebelumnya: konflik `Cmd+D` vs `object.transformAgain`, lalu binding align berparameter tidak ada di catalog shortcut.
+
+Keputusan:
+- Fase 2 dihentikan sesuai aturan (2 percobaan).
+- Perubahan WIP disimpan di branch `wip/phase2-operator`.
+- `main` dikembalikan ke baseline Fase 1 yang hijau via commit `534b752`.
+- Fase 3 tidak dimulai.
+- Desain ulang berikutnya: **operator preset opt-in/default hanya untuk web**, bukan override default global native; align lewat command/keymap catalog yang memang mendukung parameter; selesaikan urutan tool-claim vs key stage dan regresi dialog Import sebelum mengulang gate.
 
 ## Fase 3 — workspace chrome ala CorelDRAW
 
