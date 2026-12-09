@@ -201,6 +201,7 @@ fn built_in_tree(english_names: bool, listed: &Listed) -> Vec<(&'static str, Vec
                         cp("Horizontal Align Right", "object.align", json!({"horizontal": "right"})),
                         Sep,
                         cp("Horizontal & Vertical Align Center", "object.align", json!({"horizontal": "center", "vertical": "center"})),
+                        c("Center on Page", "object.centerOnPage"),
                         Sep,
                         cp("Vertical Align Top", "object.align", json!({"vertical": "top"})),
                         cp("Vertical Align Center", "object.align", json!({"vertical": "center"})),

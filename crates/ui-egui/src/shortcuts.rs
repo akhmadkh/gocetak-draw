@@ -53,6 +53,13 @@ pub(crate) fn run_fired(app: &mut VectorcraftApp, ctx: &egui::Context, fired: &F
         }
         None => &fired.command,
     };
+    // Operator single-letter/chord actions stay out of text fields and the Type tool's editor.
+    if fired.source == FireSource::Key
+        && (ctx.egui_wants_keyboard_input() || app.session.tool_wants_text())
+        && matches!(command.id.as_str(), "object.align" | "object.centerOnPage" | "object.group" | "object.ungroup" | "edit.duplicate")
+    {
+        return;
+    }
     // A palette pick of a dimmed result runs nothing and says why; one that ran, opened its dialog
     // or chose its tool is counted.
     let picked = fired.source == FireSource::Palette;
