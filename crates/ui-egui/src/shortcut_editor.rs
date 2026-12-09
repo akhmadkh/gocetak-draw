@@ -52,8 +52,17 @@ fn operator_overrides() -> Overrides {
     ] {
         map.insert(key, json!(chord));
     }
-    for tool in ["tool:pen", "tool:type", "tool:ellipse", "tool:paintbrush", "tool:scissors", "tool:rotate", "tool:freeTransform", "view.smartGuides"]
-    {
+    for tool in [
+        "tool:pen",
+        "tool:type",
+        "tool:ellipse",
+        "tool:paintbrush",
+        "tool:scissors",
+        "tool:rotate",
+        "tool:freeTransform",
+        "view.smartGuides",
+        "object.transformAgain",
+    ] {
         map.insert(tool.to_string(), json!(""));
     }
     super::keymap::stored::from_value(Value::Object(map))
