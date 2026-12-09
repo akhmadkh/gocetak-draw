@@ -10,7 +10,7 @@ Aturan: fase dikerjakan berurutan; satu fase = satu gate verifikasi; commit terp
 | Fase | Status | Commit | Catatan |
 |---|---|---|---|
 | 0 — Audit | **SELESAI — GATE PASS; lisensi remediated** | `8c603f6`, `d92344f` | fmt/check/build/doc-test lulus; targeted UI tests PASS; cache test binary aktif; ArtCraft marks/README/notice sudah diremediasi. |
-| 1 — mm/cm, halaman cetak, nudge | **BELUM** | — | Menunggu keputusan gate Fase 0 dan remediasi lisensi. |
+| 1 — mm/cm, halaman cetak, nudge | **SIAP DIMULAI** | — | Gate Fase 0 lulus; blocker lisensi selesai. |
 | 2 — keymap layer & mouse | **BELUM** | — | Bergantung Fase 1. |
 | 3 — workspace chrome | **BELUM** | — | Bergantung Fase 2. |
 | 4 — alat harian & convert to curves | **BELUM** | — | Bergantung Fase 3. |
