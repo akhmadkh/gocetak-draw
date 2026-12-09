@@ -89,7 +89,11 @@ impl PrintPage {
     /// Turn the page, keeping the same media size. Width and height swap.
     pub fn set_orientation(&mut self, orientation: PageOrientation) {
         if orientation != self.orientation {
+            let old_height = self.height_mm;
+            let area = self.effective_area;
             std::mem::swap(&mut self.width_mm, &mut self.height_mm);
+            self.effective_area =
+                PrintAreaMm { x_mm: old_height - (area.y_mm + area.height_mm), y_mm: area.x_mm, width_mm: area.height_mm, height_mm: area.width_mm };
             self.orientation = orientation;
         }
     }
@@ -234,13 +238,16 @@ mod tests {
         assert!((rect.width() - mm_to_points(320.0)).abs() < 1e-9);
         assert!((rect.height() - mm_to_points(480.0)).abs() < 1e-9);
         assert!((page.bleed_pt()[0] - mm_to_points(3.0)).abs() < 1e-9);
-        let area = page.clone().with_effective_area(PrintAreaMm { x_mm: 5.0, y_mm: 7.0, width_mm: 300.0, height_mm: 460.0 });
-        let area_pt = area.effective_area_pt();
+        page.effective_area = PrintAreaMm { x_mm: 5.0, y_mm: 7.0, width_mm: 300.0, height_mm: 460.0 };
+        let area_pt = page.effective_area_pt();
         assert!((area_pt.x0 - mm_to_points(5.0)).abs() < 1e-9);
         assert!((area_pt.y0 - mm_to_points(7.0)).abs() < 1e-9);
         assert!((area_pt.width() - mm_to_points(300.0)).abs() < 1e-9);
         page.set_orientation(PageOrientation::Landscape);
         assert_eq!((page.width_mm, page.height_mm), (480.0, 320.0));
+        assert_eq!(page.effective_area, PrintAreaMm { x_mm: 13.0, y_mm: 5.0, width_mm: 460.0, height_mm: 300.0 });
+        page.set_orientation(PageOrientation::Portrait);
+        assert_eq!(page.effective_area, PrintAreaMm { x_mm: 15.0, y_mm: 13.0, width_mm: 300.0, height_mm: 460.0 });
     }
 
     #[test]
