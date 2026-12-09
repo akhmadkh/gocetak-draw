@@ -14,7 +14,7 @@ use craft::ui::primitives::IconSpec;
 use craft::ui::runtime::windows::{WindowAction, WindowHost};
 use craft::ui::shell::{Frame, Title, TitleBar};
 use craft::ui::style::{DataColor, SurfaceKind, Variant};
-use egui::{Color32, Ui};
+use egui::Ui;
 use serde_json::json;
 
 use crate::state::{ROTATE_VIEW_ANGLES, zoom_label};
@@ -80,7 +80,7 @@ impl Trailing {
     fn show(self, app: &mut VectorcraftApp, ui: &mut Ui) {
         match self {
             Trailing::Print => {
-                let icon = IconSpec::svg(IconId::new("printer")).data_color(DataColor::new(Color32::from_rgb(0xD4, 0xF3, 0x6B)));
+                let icon = IconSpec::svg(IconId::new("printer")).data_color(DataColor::new(ui.visuals().text_color()));
                 let shown = Button::new(tl!("Cetak")).icon(icon).tooltip(tl!("Buka panel gocetak")).show(ui);
                 if shown.clicks > 0
                     && let Err(e) = crate::panel_docking::reveal_panel(app, "gocetak")

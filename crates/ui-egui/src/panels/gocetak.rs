@@ -17,7 +17,6 @@ use crate::gocetak_catalog::{self, CatalogState};
 /// The panel id, as the dock and `window.panel` name it.
 pub const ID: &str = "gocetak";
 
-const PURPLE: Color32 = Color32::from_rgb(0x43, 0x53, 0xFF);
 const LIME: Color32 = Color32::from_rgb(0xD4, 0xF3, 0x6B);
 const INK: Color32 = Color32::from_rgb(0x0F, 0x10, 0x35);
 
@@ -176,8 +175,12 @@ pub fn show(app: &mut VectorcraftApp, ui: &mut Ui) {
 }
 
 fn body(app: &mut VectorcraftApp, ui: &mut Ui, st: &mut State) {
-    ui.label(RichText::new("gocetak.id").size(18.0).strong().color(PURPLE));
-    ui.label(RichText::new("Cetak desain vektor").color(INK.gamma_multiply(0.7)));
+    let accent = ui.visuals().hyperlink_color;
+    let weak = ui.visuals().weak_text_color();
+    let error_color = ui.visuals().error_fg_color;
+    let card = ui.visuals().faint_bg_color;
+    ui.label(RichText::new("gocetak.id").size(18.0).strong().color(accent));
+    ui.label(RichText::new("Cetak desain vektor").color(weak));
     ui.separator();
 
     if st.catalog.is_none() && st.error.is_empty() {
@@ -200,7 +203,7 @@ fn body(app: &mut VectorcraftApp, ui: &mut Ui, st: &mut State) {
     }
 
     if let Some(error) = (!st.error.is_empty()).then_some(st.error.clone()) {
-        ui.colored_label(Color32::from_rgb(0xA3, 0x30, 0x1C), error);
+        ui.colored_label(error_color, error);
         if ui.button("Coba lagi").clicked() {
             gocetak_catalog::reload();
             st.error.clear();
@@ -243,7 +246,7 @@ fn body(app: &mut VectorcraftApp, ui: &mut Ui, st: &mut State) {
         })
         .collect();
     if variants.is_empty() {
-        ui.colored_label(Color32::from_rgb(0xA3, 0x30, 0x1C), "Varian produk belum tersedia.");
+        ui.colored_label(error_color, "Varian produk belum tersedia.");
         return;
     }
     let mut selected_variant = st.variant.min(variants.len() - 1);
@@ -279,7 +282,7 @@ fn body(app: &mut VectorcraftApp, ui: &mut Ui, st: &mut State) {
         }
     });
     if min_qty > 1 {
-        ui.label(RichText::new(format!("Minimal {min_qty} {}.", variant.unit)).size(11.0).color(INK.gamma_multiply(0.6)));
+        ui.label(RichText::new(format!("Minimal {min_qty} {}.", variant.unit)).size(11.0).color(weak));
     }
 
     let addons = applicable(&catalog.addons, &product);
@@ -311,7 +314,7 @@ fn body(app: &mut VectorcraftApp, ui: &mut Ui, st: &mut State) {
     let total = base.saturating_add(addon_total);
 
     ui.add_space(8.0);
-    egui::Frame::NONE.fill(INK.gamma_multiply(0.05)).corner_radius(8).inner_margin(10).show(ui, |ui| {
+    egui::Frame::NONE.fill(card).corner_radius(8).inner_margin(10).show(ui, |ui| {
         ui.horizontal(|ui| {
             ui.label(format!("Item ({} × {})", st.qty, rupiah(variant.price)));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| ui.label(rupiah(base)));
@@ -326,14 +329,14 @@ fn body(app: &mut VectorcraftApp, ui: &mut Ui, st: &mut State) {
         ui.horizontal(|ui| {
             ui.label("Estimasi total (nasional)");
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                ui.label(RichText::new(rupiah(total)).size(17.0).strong().color(PURPLE));
+                ui.label(RichText::new(rupiah(total)).size(17.0).strong().color(accent));
             });
         });
     });
     ui.label(
         RichText::new("Harga estimasi nasional. Harga final (termasuk ongkir & penyesuaian kota) dikonfirmasi admin gocetak via WhatsApp.")
             .size(11.0)
-            .color(INK.gamma_multiply(0.65)),
+            .color(weak),
     );
 
     ui.add_space(6.0);
