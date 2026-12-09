@@ -1,0 +1,153 @@
+# GoCetak Draw — Rencana Eksekusi Bertahap
+
+Status dokumen: aktif
+Repo: `gocetak-draw`
+Mulai: 2026-12-09
+Aturan: fase dikerjakan berurutan; satu fase = satu gate verifikasi; commit terpisah setelah gate lulus.
+
+## Status fase
+
+| Fase | Status | Commit | Catatan |
+|---|---|---|---|
+| 0 — Audit | **SELESAI — GATE TEST PASS; lisensi blocker** | (commit Fase 0) | fmt/check/build/doc-test lulus; targeted UI tests PASS via GitHub Actions; cache test binary aktif. Lisensi/branding masih harus diremediasi sebelum publikasi ulang. |
+| 1 — mm/cm, halaman cetak, nudge | **BELUM** | — | Menunggu keputusan gate Fase 0 dan remediasi lisensi. |
+| 2 — keymap layer & mouse | **BELUM** | — | Bergantung Fase 1. |
+| 3 — workspace chrome | **BELUM** | — | Bergantung Fase 2. |
+| 4 — alat harian & convert to curves | **BELUM** | — | Bergantung Fase 3. |
+| 5 — print prep & export | **BELUM** | — | Bergantung Fase 4. |
+
+## Fase 0 — hasil audit dan gate
+
+### Yang dibuat
+- `docs/gocetak-audit.md` — peta rendering, data model, selection/history, event, import/export, path/boolean, risiko, temuan lisensi, baseline.
+- `docs/gocetak-plan.md` — dokumen ini.
+
+### Rencana singkat fase ini
+- File disentuh: dokumen audit/plan saja; tidak ada perubahan perilaku aplikasi.
+- Risiko regresi: nihil pada aplikasi; risiko proses adalah salah memetakan simbol, sehingga setiap path diverifikasi dengan pencarian repo.
+
+### Baseline command (hasil asli)
+
+Dijalankan di `/Users/mac-095096/gocetak-draw` pada commit `2561695`:
+
+| Perintah | Hasil |
+|---|---|
+| `cargo fmt --all -- --check` | PASS (exit 0) |
+| `cargo check -p vectorcraft-web --target wasm32-unknown-unknown` | PASS (exit 0) |
+| `cargo build -p vectorcraft-web --target wasm32-unknown-unknown --release` | PASS (exit 0; Rust wasm build, bukan packaging Trunk) |
+| `cargo test -p vectorcraft-doc --lib --release` | PASS: 823 passed, 0 failed, 2 ignored |
+| Targeted UI tests via `.github/workflows/ui-tests.yml` | **PASS** — binary dikompilasi sekali, di-cache, lalu filter `keymap`, `shortcut`, `focus`, `undo`, `align` dijalankan |
+| Full UI suite penuh | Tidak dijalankan; suite terlalu berat untuk runner lokal/gratis. Dijadwalkan sebagai gate akhir proyek. |
+
+### Gate Fase 0
+
+- Build: PASS (`cargo build`).
+- Typecheck: PASS (`cargo check`).
+- Test: PASS untuk `vectorcraft-doc`; suite UI penuh belum selesai karena resource lokal.
+- Regresi kumulatif: belum ada perubahan kode, jadi belum ada regresi baru.
+- Temuan lisensi: **BLOCKING untuk distribusi publik** (lihat bawah).
+- **Gate test Fase 0 PASS**: build/typecheck/doc tests dan targeted UI tests lulus.
+- Full UI suite penuh belum dijalankan, tetapi bukan lagi blocker Fase 0; dijadwalkan sebagai gate akhir.
+- **Lisensi/branding tetap blocking** sebelum distribusi publik (lihat action item).
+- Fase 1 dapat dimulai setelah remediasi lisensi disetujui/dikerjakan.
+
+## Lisensi dan atribusi — action item (blocking)
+
+Bukti lengkap ada di `docs/gocetak-audit.md` §8. Ringkas:
+
+1. **Pertahankan** `LICENSE-MIT`, `LICENSE-APACHE`, `NOTICE`, `ASSETS.md`, `licenses/`, dan lisensi aset pihak ketiga.
+2. **Jangan mengubah** `NOTICE` upstream secara destruktif; tambahkan notice GoCetak Draw terpisah (mis. `NOTICE-gocetak.md`) yang menyatakan:
+   - GoCetak Draw adalah versi modifikasi dari VectorCraft.
+   - Copyright (c) 2026 ArtCraft Team dan kontributor VectorCraft; MIT OR Apache-2.0.
+   - Tidak berafiliasi/didinajui ArtCraft.
+3. **Hapus/ganti ArtCraft Marks** dari fork: `docs/brand/` dan logo pada `README.md`. Brand license mewajibkan ini untuk distribusi fork.
+4. Jangan memakai “ArtCraft” sebagai nama produk, domain, logo, atau marketing. Plain text “based on VectorCraft by the ArtCraft team” diperbolehkan.
+5. Ganti app icon/story mark upstream bila masih dipakai pada build yang didistribusikan; pastikan aset baru milik sendiri dan provenance dicatat.
+6. Kembalikan atribusi plain-text di About/credits atau halaman notices; atribusi ini tidak boleh menampilkan logo/marka ArtCraft.
+7. Ini bukan nasihat hukum; distribusi komersial memerlukan review legal.
+
+## Fase 1 — mm/cm, halaman cetak, nudge
+
+### Rencana file (calon)
+- `crates/doc/src/units.rs` — bungkus konversi `Unit::points()`; tambah helper mm/cm terpusat.
+- `crates/doc/src/artboard.rs` / `setup.rs` — model halaman cetak tipis di atas artboard + `DocSetup.bleed`; orientation, media preset, effective print area.
+- `crates/ui-egui/src/...` property/status nanti dipakai di Fase 3; jangan ubah layout besar di Fase 1.
+- `crates/engine/src/cmd/` — command page setup/preset bila perlu; nudge tetap `object.nudge`.
+- `crates/ui-egui/src/shortcuts.rs` — hanya dokumentasi nudge; Shift 10× (atau 5×) harus konsisten.
+
+### Test yang harus ditambah
+- Konversi mm↔point↔cm dengan nilai batas dan round-trip.
+- Nudge Arrow/Shift/Cmd dan guard unit.
+- Preset A3+ (media vs effective print area), Kartu Nama 90×55, X-Banner 600×1600, Roll-Up 850×2000.
+- Regresi Fase 0/build/check/test.
+
+### Risiko
+- Jangan menyimpan mm ke model; jangan mengganti artboard rect.
+- Jangan membuat undo step untuk perubahan view-only.
+
+## Fase 2 — keymap layer & mouse
+
+### Rencana file
+- `crates/ui-egui/src/keymap.rs`, `shortcuts.rs`, `apps/vectorcraft-web/src/keys.rs`.
+- `crates/engine/src/cmd/object/align.rs`, `cmd/object/commands.rs` — panggil command align/group/duplicate yang ada.
+- `crates/ui-egui/src/canvas/tool_adapter.rs` — scroll zoom at pointer; guard tool/gesture.
+- Test: keymap focus guard, align L/R/T/B/C/E, P center page, Ctrl+G/U, Ctrl+D preventDefault, zoom at pointer.
+
+### Risiko
+- Perubahan keymap dapat mencuri single-key tool (P pen, T type, E eraser); harus ada scope/preset dan guard `egui_wants_keyboard_input`/contenteditable.
+- Group/ungroup harus satu undo dan mengembalikan urutan layer.
+- Ctrl+D harus mencegah bookmark browser dan hanya berjalan saat kanvas fokus.
+
+## Fase 3 — workspace chrome ala CorelDRAW
+
+### Rencana file
+- `crates/ui-egui/src/chrome.rs` (property bar), `toolbar.rs` (toolbox ramping), `panels/swatches.rs`/palette (fill/outline klik), `chrome/status_bar.rs` (posisi mm, ukuran seleksi, fill/outline).
+- Jangan refactor engine geometri; UI hanya memanggil command.
+- Test interaksi fill vs outline, context menu web, unit display, tombol convert-to-curves, theme light/dark, keyboard navigation.
+
+### Risiko
+- Property bar harus tetap satu baris; jangan membuat panel panjang yang scroll.
+- Klik kanan harus `preventDefault` dan tidak membuka menu browser; swatch kosong harus `none`.
+- Jangan memakai nama/ikon/aset CorelDRAW/Illustrator/Inkscape.
+
+## Fase 4 — alat harian & convert to curves
+
+### Rencana file
+- `crates/tools/src/select.rs`/node editing; `crates/engine/src/cmd/` node commands; `type.createOutlines`; `cmd/pathops.rs` boolean; `clipnest`/clip group.
+- Test edit node + undo, Ctrl+Q text/font path, boolean invalid selection, clip PowerClip ekspor SVG/PDF, regresi Fase 1–3.
+
+### Risiko
+- Node edit harus lewat transaksi undo, bukan mutasi UI langsung.
+- Font-to-path harus memakai `type.createOutlines`; jika font tidak mendukung, tampilkan batasan dan jangan menghasilkan path rusak.
+- Boolean invalid selection harus pesan jelas, bukan crash.
+
+## Fase 5 — print prep & export
+
+### Rencana file
+- Model halaman Fase 1; `crates/engine/src/cmd/fileio/` (SVG/PDF), preflight panel/command, pathops offset, layer naming for cut contour.
+- Test kalkulasi grid mm, crop marks, preflight (teks belum curve, DPI raster, keluar bleed, stroke tipis), skala SVG 100×50 mm.
+- Checklist manual Inkscape: kotak 100×50 mm, path bersih, ukuran mm sesuai.
+
+### Risiko
+- Imposisi cetak bukan live Repeat; jangan mencampur.
+- SVG bersih: tanpa metadata editor yang mengotori path; PDF vektor untuk cetak.
+- Cut contour harus di layer/nama khusus dan tetap terbaca saat export.
+
+## Gate kumulatif setiap fase
+
+Sebelum pindah fase:
+1. Jalankan `cargo fmt --all -- --check`, `cargo check -p vectorcraft-web --target wasm32-unknown-unknown`, build wasm, dan test terarah (plus suite UI bila runner memadai).
+2. Tambah/update test otomatis fitur fase.
+3. Cek regresi Fase 1..N-1 (shortcut, align, undo/redo).
+4. Update dokumen ini: status, perintah, hasil asli, batasan.
+5. Commit terpisah `feat(fase-N): ...` hanya setelah lulus.
+
+Jika gagal 2 kali pada fase yang sama: berhenti, catat akar masalah/file/error persis di sini, dan laporkan; jangan lanjut.
+
+## Batasan saat ini
+
+- Targeted UI tests PASS di GitHub Actions; full suite belum dijalankan.
+- Test binary di-cache per hash source: source sama = 0 compile; source berubah = satu build binary baru.
+- Lisensi/branding belum diremediasi.
+- `trunk build` web penuh belum dijalankan pada audit ini; CI pernah gagal karena runner lost communication, bukan error kode.
+- Lisensi brand/atribusi belum diremediasi; **jangan publikasikan build/source fork sebagai final sebelum action item lisensi diselesaikan**.
