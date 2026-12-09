@@ -50,7 +50,20 @@ jobs:
 
       - name: Build web
         working-directory: apps/vectorcraft-web
-        run: trunk build --release
+        env:
+          RUST_BACKTRACE: '1'
+        run: |
+          set -o pipefail
+          trunk build --release 2>&1 | tee /tmp/trunk-build.log
+
+      - name: Upload web build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-build-log
+          path: /tmp/trunk-build.log
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Package
         run: (cd dist/web && zip -r -q "$GITHUB_WORKSPACE/gocetak-draw-web.zip" .)
