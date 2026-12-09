@@ -1212,39 +1212,6 @@ fn a_type_command_moved_to_another_chord_runs_on_it_while_typing() {
     assert!(right(&app), "the new chord: {}", app.ui.status);
 }
 
-/// The default operator layer: L/R/T/B/C/E align the selection, P centers it on the page,
-/// Cmd+G/U group and ungroup, and Cmd+D duplicates, each through the command layer.
-#[test]
-fn operator_align_keys_center_page_and_duplicate_use_the_existing_commands() {
-    let mut app = new_app();
-    let first = app.session.execute("shape.rectangle", &json!({"x": 10, "y": 20, "width": 10, "height": 10})).unwrap()["id"].as_u64().unwrap();
-    let second = app.session.execute("shape.rectangle", &json!({"x": 60, "y": 80, "width": 20, "height": 20})).unwrap()["id"].as_u64().unwrap();
-    app.select_tool("selection");
-    app.session.execute("select.set", &json!({"ids": [first, second]})).unwrap();
-    let ctx = ready(&mut app);
-    focus_canvas(&mut app, &ctx);
-    key_frame(&mut app, &ctx, tap(Key::L, Modifiers::NONE));
-    let x0 = |app: &VectorcraftApp, id: u64| app.session.active().unwrap().doc.node(NodeId(id)).unwrap().geometric_bounds().unwrap().x0;
-    assert!((x0(&app, first) - x0(&app, second)).abs() < 1e-6, "L aligns the left edges");
-
-    key_frame(&mut app, &ctx, tap(Key::P, Modifiers::NONE));
-    let a = app.session.active().unwrap().doc.node(NodeId(first)).unwrap().geometric_bounds().unwrap();
-    let b = app.session.active().unwrap().doc.node(NodeId(second)).unwrap().geometric_bounds().unwrap();
-    let bounds = a.union(b);
-    assert!((bounds.center().x - 100.0).abs() < 1e-6 && (bounds.center().y - 100.0).abs() < 1e-6, "P centers the selection box: {bounds:?}");
-
-    let before = undo_len(&app);
-    key_frame(&mut app, &ctx, tap(Key::G, cmd()));
-    let group = app.session.active().unwrap().selection.objects[0];
-    assert!(matches!(app.session.active().unwrap().doc.node(group).unwrap().kind, vectorcraft_doc::NodeKind::Group { .. }), "Cmd+G groups");
-    key_frame(&mut app, &ctx, tap(Key::Z, cmd()));
-    assert_eq!(undo_len(&app), before, "undo restores the pre-group state");
-
-    key_frame(&mut app, &ctx, tap(Key::D, cmd()));
-    assert_eq!(app.session.active().unwrap().selection.objects.len(), 2, "Cmd+D keeps two selected copies");
-    assert_eq!(undo_len(&app), before + 1, "duplicate is one undo step");
-}
-
 // ---- Nudge table (kb.C23) ------------------------------------------------------------------
 
 /// The nudge of `dir` with `mods` on the selection.

@@ -78,7 +78,7 @@ fn shortcut_precedence_assignment_preserves_command_bindings() {
     app.run("shape.rectangle", json!({"x": 10, "y": 10, "width": 20, "height": 20})).unwrap();
     set_duplicate(&mut app, "Shift+F14");
     let shortcuts = |app: &VectorcraftApp| {
-        let builtins = &*crate::shortcut_editor::BUILTINS;
+        let builtins = &crate::shortcut_editor::BUILTINS;
         (app.ui.shortcut_sets.active_name(builtins).to_string(), app.ui.shortcut_sets.active_overrides(builtins).clone())
     };
     let before = shortcuts(&app);
@@ -333,7 +333,7 @@ fn loaded_preferences_keep_function_keys_and_skip_reserved_keys_at_playback() {
     assert_eq!(set_keys(0)[..3], [Some(f1), Some(shift_f12), Some(ctrl_f4)]);
     assert_eq!(super::keys::playable_chord(f1).is_some(), !windows);
     assert_eq!(super::keys::playable_chord(ctrl_f4).is_some(), !windows);
-    let builtins = &*crate::shortcut_editor::BUILTINS;
+    let builtins = &crate::shortcut_editor::BUILTINS;
     let duplicate = ui.shortcut_sets.active_overrides(builtins).get("edit.duplicate");
     let want = Trigger::parse("Shift+F12").expect("a trigger");
     assert!(duplicate.is_some_and(|texts| texts.iter().any(|t| Trigger::parse(t).ok() == Some(want))), "the command keeps its shortcut");

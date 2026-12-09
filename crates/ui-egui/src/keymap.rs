@@ -300,11 +300,11 @@ pub(crate) mod stored {
         let mut profiles = Profiles::default();
         if let Some(name) = set {
             // A name no built-in set has (a custom one) leaves the default set in use.
-            let _ = profiles.select(shortcut_editor::set_name(name), &*shortcut_editor::BUILTINS);
+            let _ = profiles.select(shortcut_editor::set_name(name), &shortcut_editor::BUILTINS);
         }
         if !ov.is_empty() {
             // Refused only over the crate's limits, which drop the entries that exceed them.
-            let _ = profiles.store(ov, &*shortcut_editor::BUILTINS, shortcut_editor::CUSTOM);
+            let _ = profiles.store(ov, &shortcut_editor::BUILTINS, shortcut_editor::CUSTOM);
         }
         profiles
     }
@@ -440,7 +440,7 @@ mod tests {
     }
 
     fn active(ui: &UiState) -> &Overrides {
-        ui.shortcut_sets.active_overrides(&*shortcut_editor::BUILTINS)
+        ui.shortcut_sets.active_overrides(&shortcut_editor::BUILTINS)
     }
 
     fn texts<'a>(ov: &'a Overrides, key: &str) -> Option<Vec<&'a str>> {
@@ -532,26 +532,6 @@ mod tests {
         }
     }
 
-    /// The default operator layer binds align/page/group/duplicate without conflicts.
-    #[test]
-    fn operator_preset_binds_align_page_group_and_duplicate_without_conflicts() {
-        let p = platform();
-        let snapshot = shortcut_editor::snapshot();
-        let km = Keymap::new(catalog_defs(p, &snapshot), Scopes::new(), p).with_overrides(shortcut_editor::BUILTINS[0].1.clone());
-        assert_eq!(km.conflicts(), vec![], "operator preset conflicts: {:?}", km.conflicts());
-        let command = |text: &str| match km.lookup(&stored::parse_vc(text).unwrap(), false, &Active::NONE) {
-            Lookup::Run(c) => Some(c.key()),
-            _ => None,
-        };
-        for text in ["L", "R", "T", "B", "C", "E"] {
-            assert!(command(text).is_some_and(|k| k.starts_with("object.align")), "{text} -> {:?}", command(text));
-        }
-        assert_eq!(command("P").as_deref(), Some("object.centerOnPage"));
-        assert_eq!(command("Cmd+G").as_deref(), Some("object.group"));
-        assert_eq!(command("Cmd+U").as_deref(), Some("object.ungroup"));
-        assert_eq!(command("Cmd+D").as_deref(), Some("edit.duplicate"));
-    }
-
     /// The alias rule of the loader: Cut, Copy and Paste carry F2, F3 and F4 off macOS, unless a
     /// saved assignment gives the key to another command without touching them.
     #[test]
@@ -565,7 +545,7 @@ mod tests {
             for (alias, edit, primary) in [("F2", "edit.cut", "Cmd+X"), ("F3", "edit.copy", "Cmd+C"), ("F4", "edit.paste", "Cmd+V")] {
                 let keymap = |sets: &craft::keymap::Profiles| {
                     Keymap::new(catalog_defs(p, &snapshot), Scopes::new(), p)
-                        .with_overrides(sets.active_overrides(&*shortcut_editor::BUILTINS).clone())
+                        .with_overrides(sets.active_overrides(&shortcut_editor::BUILTINS).clone())
                 };
                 let kept = keymap(&stored::legacy_on(&json!({}), None, &Value::Null, p));
                 assert_eq!(run(&kept, alias), (!p.is_mac()).then(|| command_of(edit)), "{p:?} {alias} default");
@@ -580,7 +560,7 @@ mod tests {
     #[test]
     fn old_hold_shortcuts_load_as_hold_bindings() {
         let sets = stored::legacy(&json!({}), Some(shortcut_editor::LEGACY_PRESETS[0].0), &json!({"tool:pen": "P"}));
-        let ov = sets.active_overrides(&*shortcut_editor::BUILTINS);
+        let ov = sets.active_overrides(&shortcut_editor::BUILTINS);
         let pen = texts(ov, "tool:pen").unwrap();
         assert!(pen.len() > 1, "the single binding stays beside the hold: {pen:?}");
         assert_eq!(pen.last(), Some(&"Hold P"));

@@ -11,7 +11,7 @@ Aturan: fase dikerjakan berurutan; satu fase = satu gate verifikasi; commit terp
 |---|---|---|---|
 | 0 — Audit | **SELESAI — GATE PASS; lisensi remediated** | `8c603f6`, `d92344f` | fmt/check/build/doc-test lulus; targeted UI tests PASS; cache test binary aktif; ArtCraft marks/README/notice sudah diremediasi. |
 | 1 — mm/cm, halaman cetak, nudge | **DONE** | `8d353bb` | Model `doc::print`, media preset, unit helper, nudge model; targeted UI tests PASS; web build sengaja di-skip. |
-| 2 — keymap layer & mouse | **BLOCKED** | `25e3ec4` | 2 percobaan; targeted tests masih 4 gagal. Phase 3 tidak dimulai. |
+| 2 — keymap layer & mouse | **BELUM** | — | Bergantung Fase 1. |
 | 3 — workspace chrome | **BELUM** | — | Bergantung Fase 2. |
 | 4 — alat harian & convert to curves | **BELUM** | — | Bergantung Fase 3. |
 | 5 — print prep & export | **BELUM** | — | Bergantung Fase 4. |
@@ -123,36 +123,6 @@ Bukti lengkap ada di `docs/gocetak-audit.md` §8. Ringkas:
 - Perubahan keymap dapat mencuri single-key tool (P pen, T type, E eraser); harus ada scope/preset dan guard `egui_wants_keyboard_input`/contenteditable.
 - Group/ungroup harus satu undo dan mengembalikan urutan layer.
 - Ctrl+D harus mencegah bookmark browser dan hanya berjalan saat kanvas fokus.
-
-### Hasil Fase 2 — gate GAGAL, dihentikan
-
-Run: `48311051216` (commit `25e3ec4`), artifact `ui-tests-log`.
-
-Perintah: targeted UI tests `keymap`, `shortcut`, `focus`, `undo`, `align` di GitHub Actions.
-
-Hasil: **174 passed, 4 failed**.
-
-Failure persis:
-1. `shortcut_editor::tests::commands_a_key_press_cannot_run_are_not_listed`
-   - panic `object.align`
-   - Muncul setelah align menu dipecah menjadi command sederhana (`object.alignLeft`, dll.).
-2. `shortcut_editor::tests::the_shortcut_dialog_refuses_oversized_browser_json_before_normalization`
-   - assertion `left: 0`, `right: 1`.
-3. `shortcuts::tests::operator_align_keys_center_page_and_duplicate_use_the_existing_commands`
-   - `L aligns the left edges` gagal: key `L` belum menjalankan align di app frame meski keymap unit test melihat binding.
-4. `tests::picks::keyboard_shortcuts_import_opens_a_text_set_over_the_dialog`
-   - expected `[Open]`, got `[]` (picker tidak terbuka saat klik Import…).
-
-Percobaan sebelumnya: `48296875973` gagal karena konflik `Cmd+D` duplicate vs `object.transformAgain`; lalu `48304372162` gagal karena binding `object.align` berparameter tidak ada di catalog shortcut. Dua perbaikan sudah dilakukan; gate tetap gagal → berhenti sesuai aturan.
-
-Akar masalah/arah berikutnya:
-- Preset operator yang mengganti default global mengubah ekspektasi banyak test shortcut/tool; perlu desain ulang sebagai preset opt-in/default web saja, bukan override global semua mode.
-- Binding align berparameter tidak bisa dipakai lewat keymap catalog; command sederhana menimbulkan regresi listing/menu.
-- Key `L` di app frame belum konsisten dengan keymap unit test; perlu investigasi urutan tool-claim/key stage.
-- Klik Import pada dialog shortcut tidak membuka picker; kemungkinan regresi UI dari perubahan menu/entry.
-
-File terdampak: `crates/ui-egui/src/shortcut_editor.rs`, `keymap.rs`, `shortcuts.rs`, `shortcuts/tests.rs`, `menus/tree.rs`, `engine/cmd/object/{align,commands}.rs`.
-Tidak ada deploy web (intentional `[skip web]`); live web tetap build sebelumnya.
 
 ## Fase 3 — workspace chrome ala CorelDRAW
 

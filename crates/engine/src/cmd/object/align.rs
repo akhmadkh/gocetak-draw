@@ -194,43 +194,6 @@ fn reference_rect(s: &Session, p: &Value, ids: &[NodeId], m: Measure) -> Result<
     }
 }
 
-/// Simple command forms for the operator keymap: each calls `object.align` with one direction.
-macro_rules! align_direction {
-    ($name:ident, $params:tt) => {
-        pub(super) fn $name(s: &mut Session, _p: &Value) -> Result<Value> {
-            align(s, &serde_json::json!($params))
-        }
-    };
-}
-align_direction!(align_left, {"horizontal": "left"});
-align_direction!(align_right, {"horizontal": "right"});
-align_direction!(align_top, {"vertical": "top"});
-align_direction!(align_bottom, {"vertical": "bottom"});
-align_direction!(align_hcenter, {"horizontal": "center"});
-align_direction!(align_vcenter, {"vertical": "center"});
-
-/// `object.centerOnPage`: move the whole selection together so its bounds' centre is the active
-/// artboard's centre. One undo step; nothing changes when the centre is already there.
-pub(super) fn center_on_page(s: &mut Session, p: &Value) -> Result<Value> {
-    let ids = selected_roots(s)?;
-    let m = measure(s, p, "object.centerOnPage")?;
-    let bounds = {
-        let st = s.doc()?;
-        m.bounds(&st.doc, &ids).ok_or_else(|| EngineError::Other("nothing to center".into()))?
-    };
-    let board = {
-        let st = s.doc()?;
-        st.active_artboard
-            .and_then(|id| st.doc.artboards.iter().find(|a| a.id == id))
-            .or_else(|| st.doc.artboards.first())
-            .map(|a| a.rect)
-            .ok_or_else(|| EngineError::Other("document has no artboard".into()))?
-    };
-    let delta = board.center() - bounds.center();
-    let moves: Vec<(NodeId, Vec2)> = ids.iter().map(|id| (*id, delta)).collect();
-    apply_moves(s, "Center on Page", p, &ids, &moves, &[])
-}
-
 /// Returns the artboard for `to: "artboard"` of `object.distribute` and `object.distributeSpacing`
 /// (command `cmd`), the same artboard as `object.align` uses ([`reference_rect`]). It returns
 /// `None` for the other choices. A `to` outside the choices is an error. Both commands call it

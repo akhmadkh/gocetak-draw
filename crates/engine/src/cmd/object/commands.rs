@@ -272,21 +272,6 @@ pub fn specs() -> Vec<CommandSpec> {
             has_doc,
             set_props
         ),
-        cmd!("object.alignLeft", "Align Left", ["Object", "Align"], None, "{}", has_selection_or_guides, super::align::align_left),
-        cmd!("object.alignRight", "Align Right", ["Object", "Align"], None, "{}", has_selection_or_guides, super::align::align_right),
-        cmd!("object.alignTop", "Align Top", ["Object", "Align"], None, "{}", has_selection_or_guides, super::align::align_top),
-        cmd!("object.alignBottom", "Align Bottom", ["Object", "Align"], None, "{}", has_selection_or_guides, super::align::align_bottom),
-        cmd!("object.alignCenterH", "Align Center Horizontal", ["Object", "Align"], None, "{}", has_selection_or_guides, super::align::align_hcenter),
-        cmd!("object.alignCenterV", "Align Center Vertical", ["Object", "Align"], None, "{}", has_selection_or_guides, super::align::align_vcenter),
-        cmd!(
-            "object.centerOnPage",
-            "Center on Page",
-            ["Object", "Align"],
-            None,
-            "{} move the selection together so its centre is the active artboard's centre",
-            has_selection,
-            super::align::center_on_page
-        ),
         cmd!(
             "object.align",
             "Align",
