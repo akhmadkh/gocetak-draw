@@ -2035,7 +2035,7 @@ mod tests {
         vectorcraft_plugins::registry::remove(before);
         vectorcraft_plugins::registry::remove(during);
         assert!(keys.contains(&"plugin:test.ui.walk-during"), "the walk lists the plug-in");
-        assert_eq!(catalog, s.entries.len(), "the catalog of the snapshot's revision has every entry");
+        assert_eq!(catalog, s.entries.len() + crate::keymap::operator_catalog_defs().len(), "the catalog of the snapshot's revision has every entry");
     }
 
     /// A saved override that no chord can be (a modifier's own key) keeps the default; an empty

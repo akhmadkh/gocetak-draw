@@ -223,7 +223,7 @@ pub(crate) fn catalog_defs(platform: Platform, snapshot: &Snapshot) -> Vec<Comma
 
 /// Command definitions the operator preset binds: parameterised align rows and Center on Page.
 /// They are not in the shortcut-editor entries, so the native UI keeps its existing command list.
-fn operator_catalog_defs() -> Vec<CommandDef> {
+pub(crate) fn operator_catalog_defs() -> Vec<CommandDef> {
     let align = |params: Value| CommandRef::with_params("object.align", params);
     [
         (align(json!({"horizontal":"left"})), "Operator Align Left"),

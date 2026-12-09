@@ -1216,14 +1216,16 @@ fn a_type_command_moved_to_another_chord_runs_on_it_while_typing() {
 fn operator_align_keys_center_page_and_duplicate_use_the_existing_commands() {
     let mut app = new_app();
     app.run("shortcuts.preset", json!({"name": "Operator Cetak"})).unwrap();
+    assert_eq!(app.ui.shortcut_sets.active_name(&*crate::shortcut_editor::BUILTINS), "Operator Cetak");
     let first = app.session.execute("shape.rectangle", &json!({"x": 10, "y": 20, "width": 10, "height": 10})).unwrap()["id"].as_u64().unwrap();
     let second = app.session.execute("shape.rectangle", &json!({"x": 60, "y": 80, "width": 20, "height": 20})).unwrap()["id"].as_u64().unwrap();
     app.session.execute("select.set", &json!({"ids": [first, second]})).unwrap();
     let ctx = ready(&mut app);
     focus_canvas(&mut app, &ctx);
+    let before_tool = app.session.tool_id().to_owned();
     key_frame(&mut app, &ctx, tap(Key::L, Modifiers::NONE));
     let x0 = |app: &VectorcraftApp, id: u64| app.session.active().unwrap().doc.node(NodeId(id)).unwrap().geometric_bounds().unwrap().x0;
-    assert!((x0(&app, first) - x0(&app, second)).abs() < 1e-6, "L aligns the left edges");
+    assert!((x0(&app, first) - x0(&app, second)).abs() < 1e-6, "L aligns the left edges (tool {} -> {})", before_tool, app.session.tool_id());
 
     key_frame(&mut app, &ctx, tap(Key::P, Modifiers::NONE));
     let a = app.session.active().unwrap().doc.node(NodeId(first)).unwrap().geometric_bounds().unwrap();
