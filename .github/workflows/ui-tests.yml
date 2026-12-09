@@ -90,7 +90,7 @@ jobs:
           chmod +x ui-test-bin/ui-tests
           : > /tmp/ui-tests.log
           status=0
-          for filter in keymap shortcut focus undo align; do
+          for filter in keymap shortcut focus undo align control_bar toolbar swatch status_bar node boolean clip convert curves pathfinder stepAndRepeat preflight cut export svg pdf; do
             echo "### $filter" | tee -a /tmp/ui-tests.log
             ./ui-test-bin/ui-tests "$filter" 2>&1 | tee -a /tmp/ui-tests.log
             status=${PIPESTATUS[0]}
