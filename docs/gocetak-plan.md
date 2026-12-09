@@ -9,7 +9,7 @@ Aturan: fase dikerjakan berurutan; satu fase = satu gate verifikasi; commit terp
 
 | Fase | Status | Commit | Catatan |
 |---|---|---|---|
-| 0 — Audit | **SELESAI — GATE TEST PASS; lisensi blocker** | (commit Fase 0) | fmt/check/build/doc-test lulus; targeted UI tests PASS via GitHub Actions; cache test binary aktif. Lisensi/branding masih harus diremediasi sebelum publikasi ulang. |
+| 0 — Audit | **SELESAI — GATE PASS; lisensi remediated** | `8c603f6`, `d92344f` | fmt/check/build/doc-test lulus; targeted UI tests PASS; cache test binary aktif; ArtCraft marks/README/notice sudah diremediasi. |
 | 1 — mm/cm, halaman cetak, nudge | **BELUM** | — | Menunggu keputusan gate Fase 0 dan remediasi lisensi. |
 | 2 — keymap layer & mouse | **BELUM** | — | Bergantung Fase 1. |
 | 3 — workspace chrome | **BELUM** | — | Bergantung Fase 2. |
@@ -45,11 +45,11 @@ Dijalankan di `/Users/mac-095096/gocetak-draw` pada commit `2561695`:
 - Typecheck: PASS (`cargo check`).
 - Test: PASS untuk `vectorcraft-doc`; suite UI penuh belum selesai karena resource lokal.
 - Regresi kumulatif: belum ada perubahan kode, jadi belum ada regresi baru.
-- Temuan lisensi: **BLOCKING untuk distribusi publik** (lihat bawah).
+- Temuan lisensi: **DONE** — ArtCraft mark images dihapus, README diganti, `NOTICE-gocetak.md` ditambahkan; notice upstream dipertahankan.
 - **Gate test Fase 0 PASS**: build/typecheck/doc tests dan targeted UI tests lulus.
 - Full UI suite penuh belum dijalankan, tetapi bukan lagi blocker Fase 0; dijadwalkan sebagai gate akhir.
-- **Lisensi/branding tetap blocking** sebelum distribusi publik (lihat action item).
-- Fase 1 dapat dimulai setelah remediasi lisensi disetujui/dikerjakan.
+- **Lisensi/branding DONE**: mark ArtCraft dihapus dari README/docs-brand; notice fork ditambahkan; tidak ada ArtCraft Mark di branding web. Ikon desktop upstream (MIT/Apache) dicatat sebagai follow-up branding Fase 3.
+- Fase 1 dapat dimulai; blocker lisensi source/distribusi web sudah diselesaikan.
 
 ## Lisensi dan atribusi — action item (blocking)
 
@@ -63,7 +63,7 @@ Bukti lengkap ada di `docs/gocetak-audit.md` §8. Ringkas:
 3. **DONE**: ArtCraft mark images di `docs/brand/` telah dihapus; `README.md` diganti dan tidak lagi memakai logo/marka ArtCraft; `NOTICE-gocetak.md` ditambahkan. `docs/brand/LICENSE-brand.txt` dipertahankan hanya sebagai teks lisensi/provenance.
 4. Jangan memakai “ArtCraft” sebagai nama produk, domain, logo, atau marketing. Plain text “based on VectorCraft by the ArtCraft team” diperbolehkan.
 5. Runtime web sudah memakai ikon GoCetak. Ikon desktop upstream tetap ada di source sebagai aset MIT/Apache; penggantian seluruh format ikon desktop dicatat sebagai follow-up branding di Fase 3 (bukan mark ArtCraft).
-6. Kembalikan atribusi plain-text di About/credits atau halaman notices; atribusi ini tidak boleh menampilkan logo/marka ArtCraft.
+6. Atribusi plain-text sudah ada di `README.md` dan `NOTICE-gocetak.md`; menambahkan teks yang sama ke About/credits UI dicatat sebagai follow-up Fase 3.
 7. Ini bukan nasihat hukum; distribusi komersial memerlukan review legal.
 
 ## Fase 1 — mm/cm, halaman cetak, nudge

@@ -115,6 +115,15 @@ Kesimpulan kepatuhan:
 4. **Tindakan minimum**: pertahankan `LICENSE-MIT`, `LICENSE-APACHE`, `NOTICE`, `ASSETS.md`; tambahkan `NOTICE-gocetak.md`/attribution plain text; hapus/ganti ArtCraft Marks di README/docs/brand dan app icon; jangan memakai nama/marka ArtCraft; cantumkan “based on VectorCraft by the ArtCraft team, MIT OR Apache-2.0” di About/credits atau halaman notices.
 5. Ini bukan nasihat hukum; jika distribusi komersial, minta review legal.
 
+## 8a. Status remediasi lisensi (setelah audit)
+
+- `README.md` diganti; logo dan mark ArtCraft di README dihapus.
+- File gambar mark ArtCraft di `docs/brand/` dihapus; `LICENSE-brand.txt` dipertahankan sebagai teks lisensi/provenance.
+- `NOTICE-gocetak.md` ditambahkan: fork dari VectorCraft, copyright ArtCraft Team/contributors, MIT OR Apache-2.0, tidak berafiliasi, mark ArtCraft dihapus.
+- Notice upstream (`NOTICE`, `LICENSE-MIT`, `LICENSE-APACHE`, `ASSETS.md`, `licenses/`) tidak diubah.
+- Runtime web sudah memakai ikon GoCetak; ikon desktop upstream tetap aset MIT/Apache dan dicatat sebagai follow-up branding, bukan ArtCraft Mark.
+- Atribusi plain-text tersedia di README/NOTICE; teks About/credits UI ditambahkan pada Fase 3.
+
 ## 9. Baseline command (hasil asli)
 
 Dijalankan di `gocetak-draw`, commit `2561695`:
