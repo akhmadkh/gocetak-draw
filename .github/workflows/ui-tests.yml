@@ -30,27 +30,69 @@ jobs:
         with:
           toolchain: 1.100.0
 
-      - name: Cache Rust build
-        uses: Swatinem/rust-cache@v2
+      - name: Restore prebuilt UI test binary
+        id: test-bin
+        uses: actions/cache/restore@v4
         with:
-          key: ui-tests
-          cache-targets: "true"
-          cache-all-crates: "true"
-          cache-on-failure: "true"
+          path: ui-test-bin
+          key: ui-test-bin-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'Cargo.toml', 'rust-toolchain*', 'crates/**') }}
 
-      - name: Run targeted vectorcraft-ui-egui tests
+      - name: Cache cargo registry
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: ui-test-cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: ui-test-cargo-${{ runner.os }}-
+
+      - name: Build UI test binary
+        if: steps.test-bin.outputs.cache-hit != 'true'
         env:
           CARGO_BUILD_JOBS: 4
           CARGO_PROFILE_TEST_DEBUG: '0'
           CARGO_PROFILE_TEST_STRIP: symbols
+        run: |
+          set -euo pipefail
+          mkdir -p ui-test-bin
+          cargo test --color never -p vectorcraft-ui-egui --lib --no-run --message-format=json > /tmp/ui-test-build.json 2>/tmp/ui-test-build.err
+          python3 - <<'PY'
+          import json, shutil
+          exe = ''
+          for line in open('/tmp/ui-test-build.json'):
+              try:
+                  d = json.loads(line)
+              except Exception:
+                  continue
+              if d.get('reason') == 'compiler-artifact' and d.get('executable') and d.get('profile', {}).get('test'):
+                  exe = d['executable']
+          if not exe:
+              raise SystemExit('no test executable in cargo JSON output')
+          shutil.copy2(exe, 'ui-test-bin/ui-tests')
+          print('cached test binary from', exe)
+          PY
+          chmod +x ui-test-bin/ui-tests
+          test -x ui-test-bin/ui-tests
+
+      - name: Save prebuilt UI test binary
+        if: steps.test-bin.outputs.cache-hit != 'true' && success()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ui-test-bin
+          key: ui-test-bin-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'Cargo.toml', 'rust-toolchain*', 'crates/**') }}
+
+      - name: Run targeted vectorcraft-ui-egui tests
+        env:
           RUST_BACKTRACE: '1'
         run: |
           set -o pipefail
+          chmod +x ui-test-bin/ui-tests
           : > /tmp/ui-tests.log
           status=0
           for filter in keymap shortcut focus undo align; do
             echo "### $filter" | tee -a /tmp/ui-tests.log
-            cargo test --color never -p vectorcraft-ui-egui --lib "$filter" 2>&1 | tee -a /tmp/ui-tests.log
+            ./ui-test-bin/ui-tests "$filter" 2>&1 | tee -a /tmp/ui-tests.log
             status=${PIPESTATUS[0]}
             if [ "$status" -ne 0 ]; then break; fi
           done
@@ -63,10 +105,13 @@ jobs:
           fi
           exit "$status"
 
-      - name: Upload UI test log
+      - name: Upload UI test logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ui-tests-log
-          path: /tmp/ui-tests.log
+          path: |
+            /tmp/ui-tests.log
+            /tmp/ui-test-build.err
+          if-no-files-found: ignore
           retention-days: 7
