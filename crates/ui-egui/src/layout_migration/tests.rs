@@ -179,7 +179,7 @@ fn a_file_from_before_the_shared_dock_converts_and_remembered_changes_too() {
     let ui = read(&saved).ui;
     let workspace = &ui.dock_workspace;
     let columns = dock(workspace, DockEdge::End);
-    assert_eq!(groups(&columns[0]), [vec!["libraries"]]);
+    assert_eq!(groups(&columns[0]), [vec!["libraries", "gocetak"]]);
     assert!(columns[0].iconic, "collapsed dock");
     assert_eq!(columns[0].width, Some(400.0));
     assert_eq!(groups(&columns[1])[0], ["properties"]);
@@ -188,7 +188,7 @@ fn a_file_from_before_the_shared_dock_converts_and_remembered_changes_too() {
 
     let (changed, _) = legacy_layout(&saved["workspace_changes"][0], &tab_order(&saved));
     let columns = dock(&changed, DockEdge::End);
-    assert_eq!(groups(&columns[0]), [vec!["properties", "layers", "libraries"]]);
+    assert_eq!(groups(&columns[0]), [vec!["properties", "layers", "libraries", "gocetak"]]);
     assert_eq!(columns[0].groups[0].active, 1);
     assert!(!columns[0].iconic);
     assert!(groups(&columns[1]).contains(&vec!["symbols", "patternOptions"]));
