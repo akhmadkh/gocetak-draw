@@ -6,7 +6,7 @@
 //! stage as `VectorcraftApp::shortcut_overrides`, from which the runtime builds the window's keymap.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Arc, LazyLock, Mutex, OnceLock};
 
 use craft::host::{Host, PickRequest, Picked};
 use craft::keymap::{
@@ -25,13 +25,49 @@ use crate::shortcut_sheet::PageSize;
 use crate::type_editing::TypeEditorCommand;
 use crate::{VectorcraftApp, menus};
 
-pub const PRESETS: &[&str] = &["gocetak Draw Defaults", "Classic Defaults"];
+pub const PRESETS: &[&str] = &["gocetak Draw Defaults", "Classic Defaults", "Operator Cetak"];
 pub const CUSTOM: &str = "Custom";
 /// Set names earlier versions saved: (old name, current name).
 pub const LEGACY_PRESETS: &[(&str, &str)] = &[("Illustrator Defaults", "Classic Defaults")]; // brand-ok: legacy preference value
 
 /// The built-in sets, [`PRESETS`] by name. Both are the registry defaults.
-pub static BUILTINS: [(&str, Overrides); 2] = [(PRESETS[0], Overrides::new()), (PRESETS[1], Overrides::new())];
+pub static BUILTINS: LazyLock<[(&str, Overrides); 3]> =
+    LazyLock::new(|| [(PRESETS[0], Overrides::new()), (PRESETS[1], Overrides::new()), ("Operator Cetak", operator_overrides())]);
+
+/// The Operator Cetak preset: single-key align/page/group/duplicate, clearing the tool keys that
+/// use the same letters. It is selected by default in the web app, not globally in native tests.
+fn operator_overrides() -> Overrides {
+    let align = |params: Value| craft::keymap::CommandRef::with_params("object.align", params).key();
+    let mut map = serde_json::Map::new();
+    for (key, chord) in [
+        (align(json!({"horizontal":"left"})), "L"),
+        (align(json!({"horizontal":"right"})), "R"),
+        (align(json!({"vertical":"top"})), "T"),
+        (align(json!({"vertical":"bottom"})), "B"),
+        (align(json!({"horizontal":"center"})), "C"),
+        (align(json!({"vertical":"center"})), "E"),
+        ("object.centerOnPage".to_string(), "P"),
+        ("object.group".to_string(), "Cmd+G"),
+        ("object.ungroup".to_string(), "Cmd+U"),
+        ("edit.duplicate".to_string(), "Cmd+D"),
+    ] {
+        map.insert(key, json!(chord));
+    }
+    for tool in [
+        "tool:pen",
+        "tool:type",
+        "tool:ellipse",
+        "tool:paintbrush",
+        "tool:scissors",
+        "tool:rotate",
+        "tool:freeTransform",
+        "view.smartGuides",
+        "object.transformAgain",
+    ] {
+        map.insert(tool.to_string(), json!(""));
+    }
+    super::keymap::stored::from_value(Value::Object(map))
+}
 
 /// The current name of a shortcut set: names earlier versions saved map to today's.
 pub fn set_name(name: &str) -> &str {
@@ -1045,8 +1081,8 @@ fn keymap_json(v: &Value) -> Result<String, String> {
     let (name, overrides) = import_json(v)?;
     let mut sets = Profiles::default();
     let name =
-        sets.save_as(&name, overrides.clone(), &BUILTINS).or_else(|_| sets.save_as(CUSTOM, overrides, &BUILTINS)).map_err(|e| e.to_string())?;
-    sets.export(&name, &BUILTINS).map_err(|e| e.to_string())
+        sets.save_as(&name, overrides.clone(), &*BUILTINS).or_else(|_| sets.save_as(CUSTOM, overrides, &*BUILTINS)).map_err(|e| e.to_string())?;
+    sets.export(&name, &*BUILTINS).map_err(|e| e.to_string())
 }
 
 /// Export Text's file formats.
@@ -1256,7 +1292,7 @@ fn options() -> Options {
 
 /// The dialog for one call, over the user's sets.
 fn dialog<'a>(keymap: &'a mut Keymap, sets: &'a mut Profiles, hold: &'a mut HoldSetting, options: &'a Options) -> ShortcutsDialog<'a> {
-    ShortcutsDialog::new(keymap).sets(sets, &BUILTINS).holds(hold).options(options)
+    ShortcutsDialog::new(keymap).sets(sets, &*BUILTINS).holds(hold).options(options)
 }
 
 /// Keyboard Shortcuts for this pass, while it is open: the review or the set waiting for it, the
@@ -1452,7 +1488,7 @@ fn editing_keymap(app: &VectorcraftApp) -> Result<Keymap, String> {
 /// Saves `keymap`'s overrides to the set in use (an edit of a built-in set becomes a set of the
 /// user's, named after [`CUSTOM`]) and hands them to the key stage.
 fn keep(app: &mut VectorcraftApp, keymap: &Keymap) -> Result<(), String> {
-    app.ui.shortcut_sets.store(keymap.overrides().clone(), &BUILTINS, CUSTOM).map_err(|e| e.to_string())?;
+    app.ui.shortcut_sets.store(keymap.overrides().clone(), &*BUILTINS, CUSTOM).map_err(|e| e.to_string())?;
     app.shortcut_overrides = Arc::new(keymap.overrides().clone());
     Ok(())
 }
@@ -1460,7 +1496,7 @@ fn keep(app: &mut VectorcraftApp, keymap: &Keymap) -> Result<(), String> {
 /// Hands the set in use to the key stage, each Effect menu item's shortcut under the command its
 /// item runs now.
 pub(crate) fn use_active_set(app: &mut VectorcraftApp) {
-    let active = app.ui.shortcut_sets.active_overrides(&BUILTINS);
+    let active = app.ui.shortcut_sets.active_overrides(&*BUILTINS);
     app.shortcut_overrides = Arc::new(crate::keymap::effect_keys_in(active, &snapshot().effects));
 }
 
@@ -1655,7 +1691,7 @@ fn conflicts(app: &VectorcraftApp) -> Result<Value, String> {
 /// Makes the set `name` the one in use.
 fn select_set(app: &mut VectorcraftApp, name: &str) -> Result<Value, String> {
     dialog_closed(app)?;
-    app.ui.shortcut_sets.select(name, &BUILTINS).map_err(|e| e.to_string())?;
+    app.ui.shortcut_sets.select(name, &*BUILTINS).map_err(|e| e.to_string())?;
     use_active_set(app);
     Ok(Value::Null)
 }
@@ -1674,7 +1710,7 @@ fn preset(app: &mut VectorcraftApp, p: &Value) -> Result<Value, String> {
 fn export(app: &mut VectorcraftApp, p: &Value) -> Result<Value, String> {
     let path = text_param(p, "path")?;
     let sets = &app.ui.shortcut_sets;
-    let json = sets.export(sets.active_name(&BUILTINS), &BUILTINS).map_err(|e| e.to_string())?;
+    let json = sets.export(sets.active_name(&*BUILTINS), &*BUILTINS).map_err(|e| e.to_string())?;
     let filters = file_asks::filters(&[("Shortcut sets", &["json"])]);
     crate::io::save::write_named_as(app, path, "VectorCraft Shortcuts.json", filters, json.into_bytes(), |_, path| Ok(json!({ "path": path })))
 }
@@ -1699,7 +1735,7 @@ fn export_text(app: &mut VectorcraftApp, p: &Value) -> Result<Value, String> {
         Some(n) => PageSize::parse(&n).ok_or_else(|| format!("`pageSize` must be one of {}", PageSize::ALL.map(PageSize::name).join(", ")))?,
     };
     let keymap = current_keymap(app)?;
-    let name = app.ui.shortcut_sets.active_name(&BUILTINS).to_string();
+    let name = app.ui.shortcut_sets.active_name(&*BUILTINS).to_string();
     if let Some(path) = path {
         return write_text_file(app, &keymap, &name, format.unwrap_or(TextFormat::Text), page, Some(path));
     }
@@ -1799,7 +1835,7 @@ fn import_bytes(app: &mut VectorcraftApp, name: &str, bytes: &[u8]) -> Result<Va
 
 /// [`import`] of the set `v`.
 fn import_set(app: &mut VectorcraftApp, v: &Value) -> Result<Value, String> {
-    let name = app.ui.shortcut_sets.import(&keymap_json(v)?, &BUILTINS).map_err(|e| e.to_string())?;
+    let name = app.ui.shortcut_sets.import(&keymap_json(v)?, &*BUILTINS).map_err(|e| e.to_string())?;
     use_active_set(app);
     Ok(json!({"set": name, "overrides": app.shortcut_overrides.len()}))
 }
@@ -2430,7 +2466,7 @@ mod tests {
         let wasm = wat::parse_str(tpl::module(&tpl::manifest(plugin, "effect", r#"{"wiggle":{"type":"bool"}}"#), tpl::ECHO, "", 1)).unwrap();
         let (mut app, ctx) = app();
         let saved = overrides(json!({ key: "Cmd+Alt+Shift+F5" }));
-        app.ui.shortcut_sets.store(saved, &BUILTINS, CUSTOM).unwrap();
+        app.ui.shortcut_sets.store(saved, &*BUILTINS, CUSTOM).unwrap();
         use_active_set(&mut app);
         crate::tests::synthetic::key_frame(&mut app, &ctx, vec![]);
         open(&mut app);
@@ -2449,7 +2485,7 @@ mod tests {
         crate::tests::synthetic::key_frame(&mut app, &ctx, vec![]);
         dialog_pass(&mut app, &ctx);
         assert_eq!(lists(&app), None);
-        assert!(app.ui.shortcut_sets.active_overrides(&BUILTINS).get(&stored_key(key)).is_some(), "the set keeps the shortcut");
+        assert!(app.ui.shortcut_sets.active_overrides(&*BUILTINS).get(&stored_key(key)).is_some(), "the set keeps the shortcut");
         vectorcraft_plugins::registry::install_bytes(&wasm).unwrap();
         crate::tests::synthetic::key_frame(&mut app, &ctx, vec![]);
         dialog_pass(&mut app, &ctx);
@@ -2905,7 +2941,7 @@ mod tests {
         let before = row(&mut app, "paint.swap").unwrap()["shortcut"].clone();
         let r = app.run("shortcuts.set", json!({"id": "paint.swap", "hold": "x"})).unwrap();
         assert_eq!((r["hold"].clone(), r["shortcut"].clone()), (json!(spelled("X")), before.clone()));
-        let saved = app.ui.shortcut_sets.active_overrides(&BUILTINS).get("paint.swap").map(<[String]>::to_vec).unwrap_or_default();
+        let saved = app.ui.shortcut_sets.active_overrides(&*BUILTINS).get("paint.swap").map(<[String]>::to_vec).unwrap_or_default();
         assert!(saved.iter().any(|t| Trigger::parse(t).is_ok_and(|t| t.is_hold())), "{saved:?}");
         let hold = |app: &mut VectorcraftApp| row(app, "paint.swap").unwrap()["hold"].clone();
         assert_eq!(hold(&mut app), json!(spelled("X")));

@@ -1616,7 +1616,18 @@ impl Default for UiState {
             recording_checked: None,
             action_playback: Default::default(),
             action_playing: None,
-            shortcut_sets: Default::default(),
+            shortcut_sets: {
+                #[cfg(target_arch = "wasm32")]
+                {
+                    let mut sets = craft::keymap::Profiles::default();
+                    let _ = sets.select("Operator Cetak", &*crate::shortcut_editor::BUILTINS);
+                    sets
+                }
+                #[cfg(not(target_arch = "wasm32"))]
+                {
+                    craft::keymap::Profiles::default()
+                }
+            },
             legacy_shortcuts: LegacyShortcuts::default(),
             touch_workspace_restore: None,
             recent_files: vec![],

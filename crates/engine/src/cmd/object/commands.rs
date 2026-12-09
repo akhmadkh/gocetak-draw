@@ -273,6 +273,15 @@ pub fn specs() -> Vec<CommandSpec> {
             set_props
         ),
         cmd!(
+            "object.centerOnPage",
+            "Center on Page",
+            [],
+            None,
+            "{} move the selection together so its centre is the active artboard's centre",
+            has_selection,
+            super::align::center_on_page
+        ),
+        cmd!(
             "object.align",
             "Align",
             ["Window", "Align"],

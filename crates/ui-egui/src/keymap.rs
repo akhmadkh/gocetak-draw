@@ -202,7 +202,7 @@ pub(crate) fn catalog_defs(platform: Platform, snapshot: &Snapshot) -> Vec<Comma
     };
     let mut entries: Vec<&Entry> = snapshot.entries.iter().collect();
     entries.sort_by_key(|e| rank(e));
-    entries
+    let mut defs: Vec<CommandDef> = entries
         .into_iter()
         .map(|e| {
             let mut path: Vec<String> = e.group.split(" › ").filter(|s| !s.is_empty()).map(str::to_string).collect();
@@ -216,7 +216,27 @@ pub(crate) fn catalog_defs(platform: Platform, snapshot: &Snapshot) -> Vec<Comma
             }
             defaults_of(&e.key, platform).into_iter().fold(def, CommandDef::with_default)
         })
-        .collect()
+        .collect();
+    defs.extend(operator_catalog_defs());
+    defs
+}
+
+/// Command definitions the operator preset binds: parameterised align rows and Center on Page.
+/// They are not in the shortcut-editor entries, so the native UI keeps its existing command list.
+fn operator_catalog_defs() -> Vec<CommandDef> {
+    let align = |params: Value| CommandRef::with_params("object.align", params);
+    [
+        (align(json!({"horizontal":"left"})), "Operator Align Left"),
+        (align(json!({"horizontal":"right"})), "Operator Align Right"),
+        (align(json!({"vertical":"top"})), "Operator Align Top"),
+        (align(json!({"vertical":"bottom"})), "Operator Align Bottom"),
+        (align(json!({"horizontal":"center"})), "Operator Align Center H"),
+        (align(json!({"vertical":"center"})), "Operator Align Center V"),
+        (CommandRef::new("object.centerOnPage"), "Center on Page"),
+    ]
+    .into_iter()
+    .map(|(command, label)| CommandDef::new(command, label, Scope::app()).with_path(vec!["Operator Cetak".into(), label.into()]))
+    .collect()
 }
 
 /// Additional defaults for commands whose primary shortcut remains in their command spec.
@@ -300,11 +320,11 @@ pub(crate) mod stored {
         let mut profiles = Profiles::default();
         if let Some(name) = set {
             // A name no built-in set has (a custom one) leaves the default set in use.
-            let _ = profiles.select(shortcut_editor::set_name(name), &shortcut_editor::BUILTINS);
+            let _ = profiles.select(shortcut_editor::set_name(name), &*shortcut_editor::BUILTINS);
         }
         if !ov.is_empty() {
             // Refused only over the crate's limits, which drop the entries that exceed them.
-            let _ = profiles.store(ov, &shortcut_editor::BUILTINS, shortcut_editor::CUSTOM);
+            let _ = profiles.store(ov, &*shortcut_editor::BUILTINS, shortcut_editor::CUSTOM);
         }
         profiles
     }
@@ -440,7 +460,7 @@ mod tests {
     }
 
     fn active(ui: &UiState) -> &Overrides {
-        ui.shortcut_sets.active_overrides(&shortcut_editor::BUILTINS)
+        ui.shortcut_sets.active_overrides(&*shortcut_editor::BUILTINS)
     }
 
     fn texts<'a>(ov: &'a Overrides, key: &str) -> Option<Vec<&'a str>> {
@@ -511,6 +531,25 @@ mod tests {
     }
 
     #[test]
+    fn operator_preset_binds_align_page_group_and_duplicate_without_conflicts() {
+        let p = platform();
+        let snapshot = shortcut_editor::snapshot();
+        let km = Keymap::new(catalog_defs(p, &snapshot), Scopes::new(), p).with_overrides(shortcut_editor::BUILTINS[2].1.clone());
+        assert_eq!(km.conflicts(), vec![], "operator preset conflicts: {:?}", km.conflicts());
+        let command = |text: &str| match km.lookup(&stored::parse_vc(text).unwrap(), false, &Active::NONE) {
+            Lookup::Run(c) => Some(c.key()),
+            _ => None,
+        };
+        for text in ["L", "R", "T", "B", "C", "E"] {
+            assert!(command(text).is_some_and(|k| k.starts_with("object.align")), "{text} -> {:?}", command(text));
+        }
+        assert_eq!(command("P").as_deref(), Some("object.centerOnPage"));
+        assert_eq!(command("Cmd+G").as_deref(), Some("object.group"));
+        assert_eq!(command("Cmd+U").as_deref(), Some("object.ungroup"));
+        assert_eq!(command("Cmd+D").as_deref(), Some("edit.duplicate"));
+    }
+
+    #[test]
     fn the_default_shortcuts_do_not_conflict() {
         // One snapshot: tests running beside this one install and remove plug-ins.
         let snapshot = shortcut_editor::snapshot();
@@ -518,7 +557,11 @@ mod tests {
             let km = Keymap::new(catalog_defs(p, &snapshot), Scopes::new(), p).with_reserved(craft::keymap::reserved::system(p));
             assert_eq!(km.conflicts(), vec![], "{p:?}");
             assert_eq!(km.problems(), vec![], "{p:?}");
-            assert_eq!(km.catalog().len(), snapshot.entries.len(), "{p:?}: every entry is bindable");
+            assert_eq!(
+                km.catalog().len(),
+                snapshot.entries.len() + operator_catalog_defs().len(),
+                "{p:?}: every entry plus operator defs is bindable"
+            );
             for e in snapshot.entries.iter() {
                 // A default that no longer reads would show in the menus but never run.
                 assert!(shortcut_editor::default_on(&e.key, p).is_none_or(|d| stored::parse_vc(d).is_some()), "{p:?} {}", e.key);
@@ -545,7 +588,7 @@ mod tests {
             for (alias, edit, primary) in [("F2", "edit.cut", "Cmd+X"), ("F3", "edit.copy", "Cmd+C"), ("F4", "edit.paste", "Cmd+V")] {
                 let keymap = |sets: &craft::keymap::Profiles| {
                     Keymap::new(catalog_defs(p, &snapshot), Scopes::new(), p)
-                        .with_overrides(sets.active_overrides(&shortcut_editor::BUILTINS).clone())
+                        .with_overrides(sets.active_overrides(&*shortcut_editor::BUILTINS).clone())
                 };
                 let kept = keymap(&stored::legacy_on(&json!({}), None, &Value::Null, p));
                 assert_eq!(run(&kept, alias), (!p.is_mac()).then(|| command_of(edit)), "{p:?} {alias} default");
@@ -560,7 +603,7 @@ mod tests {
     #[test]
     fn old_hold_shortcuts_load_as_hold_bindings() {
         let sets = stored::legacy(&json!({}), Some(shortcut_editor::LEGACY_PRESETS[0].0), &json!({"tool:pen": "P"}));
-        let ov = sets.active_overrides(&shortcut_editor::BUILTINS);
+        let ov = sets.active_overrides(&*shortcut_editor::BUILTINS);
         let pen = texts(ov, "tool:pen").unwrap();
         assert!(pen.len() > 1, "the single binding stays beside the hold: {pen:?}");
         assert_eq!(pen.last(), Some(&"Hold P"));

@@ -11,7 +11,7 @@ Aturan: fase dikerjakan berurutan; satu fase = satu gate verifikasi; commit terp
 |---|---|---|---|
 | 0 — Audit | **SELESAI — GATE PASS; lisensi remediated** | `8c603f6`, `d92344f` | fmt/check/build/doc-test lulus; targeted UI tests PASS; cache test binary aktif; ArtCraft marks/README/notice sudah diremediasi. |
 | 1 — mm/cm, halaman cetak, nudge | **DONE** | `8d353bb` | Model `doc::print`, media preset, unit helper, nudge model; targeted UI tests PASS; web build sengaja di-skip. |
-| 2 — keymap layer & mouse | **BLOCKED / REVERTED** | WIP branch `wip/phase2-operator`; main `534b752` | 2 percobaan gagal gate; main kembali ke baseline Fase 1. |
+| 2 — keymap layer & mouse | **IN PROGRESS (redesign)** | — | Preset Operator Cetak web-only, parameterized catalog defs, guard; gate pending. |
 | 3 — workspace chrome | **BELUM** | — | Bergantung Fase 2. |
 | 4 — alat harian & convert to curves | **BELUM** | — | Bergantung Fase 3. |
 | 5 — print prep & export | **BELUM** | — | Bergantung Fase 4. |
