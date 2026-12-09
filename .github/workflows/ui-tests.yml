@@ -44,4 +44,23 @@ jobs:
           CARGO_BUILD_JOBS: 4
           CARGO_PROFILE_RELEASE_DEBUG: '0'
           CARGO_PROFILE_RELEASE_STRIP: symbols
-        run: cargo test -p vectorcraft-ui-egui --lib --release
+        run: |
+          set -o pipefail
+          cargo test -p vectorcraft-ui-egui --lib --release 2>&1 | tee /tmp/ui-tests.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            echo "### UI test failure tail" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 160 /tmp/ui-tests.log >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            grep -E '^(error|test .* FAILED|thread .* panicked|failures:|---- .* stdout)' -A4 /tmp/ui-tests.log | head -160 | sed 's/^/::error::/' || true
+          fi
+          exit "$status"
+
+      - name: Upload UI test log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-tests-log
+          path: /tmp/ui-tests.log
+          retention-days: 7
