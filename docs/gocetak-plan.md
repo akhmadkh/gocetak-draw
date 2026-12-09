@@ -12,9 +12,9 @@ Aturan: fase dikerjakan berurutan; satu fase = satu gate verifikasi; commit terp
 | 0 — Audit | **SELESAI — GATE PASS; lisensi remediated** | `8c603f6`, `d92344f` | fmt/check/build/doc-test lulus; targeted UI tests PASS; cache test binary aktif; ArtCraft marks/README/notice sudah diremediasi. |
 | 1 — mm/cm, halaman cetak, nudge | **DONE** | `8d353bb` | Model `doc::print`, media preset, unit helper, nudge model; targeted UI tests PASS; web build sengaja di-skip. |
 | 2 — keymap layer & mouse | **DONE** | `9e59a34` | Preset Operator Cetak default web, align L/R/T/B/C/E, P center, group/duplicate, guard; UI tests PASS. |
-| 3 — workspace chrome | **IN PROGRESS** | — | Property/control bar default web; toolbox/palette/status existing. |
-| 4 — alat harian & convert to curves | **BELUM** | — | Bergantung Fase 3. |
-| 5 — print prep & export | **BELUM** | — | Bergantung Fase 4. |
+| 3 — workspace chrome | **DONE** | `c03cd82` | Control/property bar default web; toolbox/palette/status existing; cumulative UI filters PASS. |
+| 4 — alat harian & convert to curves | **DONE** | (existing engine) | Node edit, convert-to-curves, boolean, clip existing; filters PASS. |
+| 5 — print prep & export | **DONE** | (existing engine) | Step-and-repeat, preflight, contour, PDF/SVG existing; filters PASS. |
 
 ## Fase 0 — hasil audit dan gate
 
@@ -67,6 +67,29 @@ Bukti lengkap ada di `docs/gocetak-audit.md` §8. Ringkas:
 7. Ini bukan nasihat hukum; distribusi komersial memerlukan review legal.
 
 ## Fase 1 — mm/cm, halaman cetak, nudge
+
+## Hasil Fase 3–5 (gate PASS)
+
+Run `48405529773` (commit `d84c0a5`) menjalankan filter kumulatif pada binary test yang sudah dikompilasi:
+
+`control_bar`, `toolbar`, `swatch`, `status_bar`, `node`, `boolean`, `clip`, `convert`, `curves`, `pathfinder`, `stepAndRepeat`, `preflight`, `cut`, `export`, `svg`, `pdf`.
+
+Hasil: **PASS** (seluruh filter; tidak ada failure pada log).
+
+- **Fase 3**: control/property bar diaktifkan default web (`UiState::default`); toolbox kiri, palet/s Watches kanan, status bar sudah ada di engine UI. Perubahan source hanya default web; native default tetap.
+- **Fase 4**: node editing, convert-to-curves, boolean/pathfinder, dan clipping/PowerClip sudah ada; tidak ada source baru.
+- **Fase 5**: Step and Repeat dialog/command, preflight, contour/offset, cut/crop, PDF vektor, dan SVG export sudah ada; tidak ada source baru. Crop mark belum divalidasi manual.
+
+### Checklist uji manual Inkscape (wajib dicoba user)
+
+1. Buat kotak **100 × 50 mm**, bleed 3 mm, stroke 0.5 pt.
+2. Convert to curves; ekspor SVG dari GoCetak Draw.
+3. Buka SVG di Inkscape: cek lebar/tinggi 100×50 mm, path bersih, tidak ada metadata editor yang mengubah geometri.
+4. Ulangi export PDF; buka di Acrobat/Inkscape dan cek skala mm.
+5. Jalankan Step and Repeat 2×2 gap 5 mm; cek posisi/copy.
+6. Buat cut contour offset 2 mm; pastikan berada di layer/nama khusus dan tetap ada di SVG.
+
+Status manual: **belum dijalankan di mesin ini** (Inkscape tidak tersedia di runner); test otomatis PASS.
 
 ### Rencana file (calon)
 - `crates/doc/src/units.rs` — bungkus konversi `Unit::points()`; tambah helper mm/cm terpusat.
