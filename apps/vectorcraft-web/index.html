@@ -115,6 +115,7 @@ body{margin:0;background:#0F1035}
       justify-content: center; gap: 8px; padding: 24px; background: #0F1035; color: #fff; font: 14px/1.6 system-ui, sans-serif; text-align: center; }
     #gc-notice p { margin: 0; max-width: 560px; }
 </style>
+  <link data-trunk rel="copy-file" href="sw.js" />
 </head>
 <body>
   <canvas id="vectorcraft_canvas"></canvas>
@@ -205,5 +206,13 @@ body{margin:0;background:#0F1035}
     })();
   </script>
   <!-- gocetak wasm-bindgen preinstall retry -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
+        if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+      });
+    }
+  </script>
 </body>
 </html>
