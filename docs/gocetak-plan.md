@@ -60,13 +60,13 @@ Dijalankan di `/Users/mac-095096/gocetak-draw` pada commit `2561695`:
 - Panel gocetak, loader, theme Light, print form, order/checkout tetap berjalan.
 - Landing CTA live di `https://gocetak.id/#gocetak-draw`.
 
-**Batasan pipeline:** build wasm source terbaru masih gagal di tahap **wasm-bindgen** (CI/local macet/143); karena itu live memakai build wasm stabil sebelumnya + operator web layer di `index.html`. Preset Operator Cetak di source (native) sudah lolos targeted UI tests, tetapi build wasm-nya belum berhasil. Perbaikan berikutnya: preinstall/cache wasm-bindgen atau runner dengan resource lebih besar, lalu deploy wasm final dan hapus/pertahankan web layer sesuai kebutuhan.
+**Pipeline:** FIXED. Build web terakhir `48468316208` (build-38) sukses dengan wasm-bindgen preinstall + post-build wasm-opt feature flags; deploy-r2 `48473622740` sukses. Source wasm final kini live.
 
 **QA otomatis live (PASS)**
 - Runner: `scripts/gocetak-draw-qa.mjs` (Playwright langsung, bukan test-runner) — PASS.
 - Cakupan: loader/catalog, operator L/P/group/undo/duplicate, fill/stroke, step-and-repeat, SVG 100×50 mm, PDF, order payload (mock, tanpa order nyata), landing CTA.
 - Dijadwalkan harian di `.github/workflows/gocetak-draw-qa.yml`.
-- Output: `QA PASS`.
+- Output: `QA PASS` pada live final **build-38** (wasm `420e00d8bb75e453`).
 
 **Test**
 - `vectorcraft-doc`: 827 pass.
