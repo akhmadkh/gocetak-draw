@@ -160,6 +160,16 @@ body{margin:0;background:#0F1035}
     // Operator Cetak: the web shortcut layer for print operators. It runs against the stable
     // editor build while the Rust preset is compiled by the desktop/native build.
     (function () {
+      function editable() {
+        var el = document.activeElement;
+        if (!el) return false;
+        var tag = (el.tagName || '').toLowerCase();
+        return tag === 'input' || tag === 'textarea' || tag === 'select' || el.isContentEditable === true;
+      }
+      function execute(id, params) {
+        if (!window.vectorcraft || !window.vectorcraft.execute) return;
+        try { var p = window.vectorcraft.execute(id, params || {}); if (p && p.catch) p.catch(function () {}); } catch (_) {}
+      }
       // The key layer is intentionally independent of document.inspect: that query writes a
       // status when no document is open. Align commands are no-ops/errors only when invoked.
       var timer = setInterval(function () {
