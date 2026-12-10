@@ -1,6 +1,6 @@
 // GoCetak Draw offline cache: immutable hashed JS/WASM/assets are cache-first; navigations use the
 // cached shell immediately and refresh it in the background.
-const CACHE = 'gocetak-draw-v1';
+const CACHE = 'gocetak-draw-v2';
 const INDEX = '/';
 
 self.addEventListener('install', (event) => {
@@ -31,18 +31,14 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
-      const cached = await cache.match(INDEX);
-      const network = fetch(request)
-        .then((response) => {
-          if (response.ok) cache.put(INDEX, response.clone());
-          return response;
-        })
-        .catch(() => null);
-      if (cached) {
-        event.waitUntil(network);
-        return cached;
+      try {
+        const response = await fetch(request);
+        if (response.ok) cache.put(INDEX, response.clone());
+        return response;
+      } catch (_) {
+        const cached = await cache.match(INDEX);
+        return cached || new Response('Offline', { status: 503, headers: { 'content-type': 'text/plain' } });
       }
-      return (await network) || new Response('Offline', { status: 503, headers: { 'content-type': 'text/plain' } });
     })());
     return;
   }
