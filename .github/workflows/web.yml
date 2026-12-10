@@ -62,6 +62,16 @@ jobs:
           set -o pipefail
           trunk build --release 2>&1 | tee /tmp/trunk-build.log
 
+      - name: Optimize wasm with feature flags
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq binaryen
+          cd dist/web
+          for f in *.wasm; do
+            wasm-opt -O1 --enable-bulk-memory --enable-nontrapping-float-to-int --enable-reference-types --enable-multivalue "$f" -o "$f.opt"
+            mv "$f.opt" "$f"
+          done
+
       - name: Upload web build log
         if: always()
         uses: actions/upload-artifact@v4
