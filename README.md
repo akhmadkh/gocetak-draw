@@ -1,15 +1,15 @@
-# GoCetak Draw
+# gocetak Vector
 
-GoCetak Draw adalah editor vektor berbasis web untuk alur produksi cetak, dibangun dari fork VectorCraft.
+gocetak Vector adalah editor vektor berbasis web untuk alur produksi cetak, dibangun dari fork VectorCraft.
 
-> GoCetak Draw adalah versi modifikasi berdasarkan **VectorCraft** oleh **ArtCraft team**. Proyek ini tidak berafiliasi dengan, tidak disponsori oleh, dan tidak didukung secara resmi oleh ArtCraft.
+> gocetak Vector adalah versi modifikasi berdasarkan **VectorCraft** oleh **ArtCraft team**. Proyek ini tidak berafiliasi dengan, tidak disponsori oleh, dan tidak didukung secara resmi oleh ArtCraft.
 
 ## Fokus
 
 - Layout cetak: mm/cm, halaman/bleed, preset media.
 - Alur operator: align, group, nudge, fill/outline, palet, status bar.
 - Produksi: node edit, convert-to-curves, boolean, clip, step-and-repeat, cut contour, preflight, PDF vektor, SVG bersih.
-- Target jangka panjang: alur operator percetakan yang sederhana dan terintegrasi dengan GoCetak.
+- Target jangka panjang: alur operator percetakan yang sederhana dan terintegrasi dengan gocetak.
 
 ## Dokumentasi
 
@@ -48,4 +48,4 @@ Notice upstream wajib dipertahankan:
 
 Lihat juga [NOTICE-gocetak.md](NOTICE-gocetak.md) untuk atribusi fork ini.
 
-**ArtCraft Marks** (nama, wordmark, dan logo ArtCraft) tidak digunakan sebagai branding proyek ini dan telah dihapus dari dokumentasi fork. Aset pihak ketiga tetap membawa lisensi masing-masing. Ikon aplikasi runtime web memakai aset GoCetak; penggantian ikon desktop upstream adalah pekerjaan branding lanjutan, bukan penggunaan mark ArtCraft.
+**ArtCraft Marks** (nama, wordmark, dan logo ArtCraft) tidak digunakan sebagai branding proyek ini dan telah dihapus dari dokumentasi fork. Aset pihak ketiga tetap membawa lisensi masing-masing. Ikon aplikasi runtime web memakai aset gocetak; penggantian ikon desktop upstream adalah pekerjaan branding lanjutan, bukan penggunaan mark ArtCraft.

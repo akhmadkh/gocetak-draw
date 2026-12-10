@@ -1,6 +1,6 @@
-# GoCetak Draw — Notice
+# gocetak Vector — Notice
 
-GoCetak Draw adalah versi modifikasi dari **VectorCraft**.
+gocetak Vector adalah versi modifikasi dari **VectorCraft**.
 
 - VectorCraft: Copyright (c) 2026 ArtCraft Team dan kontributor VectorCraft.
 - Lisensi kode: MIT OR Apache-2.0.

@@ -1,4 +1,4 @@
-// GoCetak Draw offline cache: immutable hashed JS/WASM/assets are cache-first; navigations use the
+// gocetak Vector offline cache: immutable hashed JS/WASM/assets are cache-first; navigations use the
 // cached shell immediately and refresh it in the background.
 const CACHE = 'gocetak-draw-v2';
 const INDEX = '/';

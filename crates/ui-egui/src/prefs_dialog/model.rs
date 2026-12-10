@@ -38,7 +38,7 @@ pub(super) const AGENTS_KEY: &str = "integrations";
 
 /// Preferences › AI Integrations: with the suite's `AI-MCP` flag, the framework's Agents page over the agent settings
 /// in the draft (the ArtCraft Launcher's switch decides; the page has none of its own); without it, a line that says
-/// so, as gocetak Draw had no agent settings before the switch. Returns whether the draft changed.
+/// so, as gocetak Vector had no agent settings before the switch. Returns whether the draft changed.
 #[cfg(not(target_arch = "wasm32"))]
 fn agents_page(live: &mut Live<'_>, ui: &mut egui::Ui) -> bool {
     use craft::ui::contract::Show as _;
@@ -46,7 +46,7 @@ fn agents_page(live: &mut Live<'_>, ui: &mut egui::Ui) -> bool {
     let Some((status, mcp_flag)) = crate::agents::page_state(live.app) else { return false };
     if !mcp_flag {
         Text::new(tl!(
-            "Agents use gocetak Draw without a window. The ArtCraft Launcher's Settings › AI agents switch lets them into the open window once the suite's AI-MCP flag is on."
+            "Agents use gocetak Vector without a window. The ArtCraft Launcher's Settings › AI agents switch lets them into the open window once the suite's AI-MCP flag is on."
         ))
         .shade(Shade::Muted)
         .show(ui);
@@ -97,7 +97,7 @@ fn counted(unit: &str) -> Option<UnitKind> {
 
 /// The note under a setting the desktop app reads once, when it starts.
 fn applies_at_start() -> String {
-    tl!("Applies the next time gocetak Draw starts.").to_string()
+    tl!("Applies the next time gocetak Vector starts.").to_string()
 }
 
 /// The groups of a page, one per run of equal sections.
@@ -185,11 +185,11 @@ impl Live<'_> {
                     notes.push(applies_at_start());
                 }
                 // Where the desktop draws the frame, its title bar stays with this option on or off until
-                // gocetak Draw Title Bar on Every Desktop is turned on.
+                // gocetak Vector Title Bar on Every Desktop is turned on.
                 if APP_TITLE_BAR_SHOWN && self.app.desktop_keeps_frame && !from_env && !self.bool_of("appTitleBar") {
                     notes.push(
                         tl!(
-                            "This desktop draws the window's title bar with this option on or off while gocetak Draw Title Bar on Every Desktop is off."
+                            "This desktop draws the window's title bar with this option on or off while gocetak Vector Title Bar on Every Desktop is off."
                         )
                         .to_string(),
                     );

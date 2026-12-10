@@ -1,4 +1,4 @@
-# GoCetak Draw — Rencana Eksekusi Bertahap
+# gocetak Vector — Rencana Eksekusi Bertahap
 
 Status dokumen: aktif
 Repo: `gocetak-draw`
@@ -53,7 +53,7 @@ Dijalankan di `/Users/mac-095096/gocetak-draw` pada commit `2561695`:
 
 ## Status release
 
-**Live:** `https://draw.gocetak.id` — sudah diverifikasi:
+**Live:** `https://vector.gocetak.id` — sudah diverifikasi:
 
 - Operator shortcut layer aktif: `L/R/T/B/C/E` align (test live: kedua objek menjadi x=10), `P` center page, `Cmd/Ctrl+G/U/D`, guard input.
 - Context/property bar aktif melalui web layer; toolbox, palette, status bar, step-and-repeat, preflight, contour, PDF/SVG sudah ada di build stabil.
@@ -81,12 +81,12 @@ Bukti lengkap ada di `docs/gocetak-audit.md` §8. Ringkas:
 
 1. **Pertahankan** `LICENSE-MIT`, `LICENSE-APACHE`, `NOTICE`, `ASSETS.md`, `licenses/`, dan lisensi aset pihak ketiga.
 2. **DONE**: `NOTICE` upstream dipertahankan; `NOTICE-gocetak.md` ditambahkan dan menyatakan:
-   - GoCetak Draw adalah versi modifikasi dari VectorCraft.
+   - gocetak Vector adalah versi modifikasi dari VectorCraft.
    - Copyright (c) 2026 ArtCraft Team dan kontributor VectorCraft; MIT OR Apache-2.0.
    - Tidak berafiliasi/didinajui ArtCraft.
 3. **DONE**: ArtCraft mark images di `docs/brand/` telah dihapus; `README.md` diganti dan tidak lagi memakai logo/marka ArtCraft; `NOTICE-gocetak.md` ditambahkan. `docs/brand/LICENSE-brand.txt` dipertahankan hanya sebagai teks lisensi/provenance.
 4. Jangan memakai “ArtCraft” sebagai nama produk, domain, logo, atau marketing. Plain text “based on VectorCraft by the ArtCraft team” diperbolehkan.
-5. Runtime web sudah memakai ikon GoCetak. Ikon desktop upstream tetap ada di source sebagai aset MIT/Apache; penggantian seluruh format ikon desktop dicatat sebagai follow-up branding di Fase 3 (bukan mark ArtCraft).
+5. Runtime web sudah memakai ikon gocetak. Ikon desktop upstream tetap ada di source sebagai aset MIT/Apache; penggantian seluruh format ikon desktop dicatat sebagai follow-up branding di Fase 3 (bukan mark ArtCraft).
 6. Atribusi plain-text sudah ada di `README.md` dan `NOTICE-gocetak.md`; menambahkan teks yang sama ke About/credits UI dicatat sebagai follow-up Fase 3.
 7. Ini bukan nasihat hukum; distribusi komersial memerlukan review legal.
 
@@ -107,7 +107,7 @@ Hasil: **PASS** (seluruh filter; tidak ada failure pada log).
 ### Checklist uji manual Inkscape (wajib dicoba user)
 
 1. Buat kotak **100 × 50 mm**, bleed 3 mm, stroke 0.5 pt.
-2. Convert to curves; ekspor SVG dari GoCetak Draw.
+2. Convert to curves; ekspor SVG dari gocetak Vector.
 3. Buka SVG di Inkscape: cek lebar/tinggi 100×50 mm, path bersih, tidak ada metadata editor yang mengubah geometri.
 4. Ulangi export PDF; buka di Acrobat/Inkscape dan cek skala mm.
 5. Jalankan Step and Repeat 2×2 gap 5 mm; cek posisi/copy.

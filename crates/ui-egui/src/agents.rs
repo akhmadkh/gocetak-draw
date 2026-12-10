@@ -23,7 +23,7 @@ use crate::VectorcraftApp;
 /// The id the ArtCraft Launcher's app list names VectorCraft by (its catalog id).
 pub const LAUNCHER_APP_ID: &str = "vectorcraft";
 /// The app's name in messages and its default agent folder (`Documents/ArtCraft/Agents/VectorCraft`).
-pub const APP_NAME: &str = "gocetak Draw";
+pub const APP_NAME: &str = "gocetak Vector";
 /// The Preferences page of the agent settings, and the key they sit under in its draft.
 pub const PAGE: &str = "integrations";
 /// The page's title in Preferences, as PhotoCraft names it.

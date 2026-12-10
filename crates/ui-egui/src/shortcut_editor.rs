@@ -25,7 +25,7 @@ use crate::shortcut_sheet::PageSize;
 use crate::type_editing::TypeEditorCommand;
 use crate::{VectorcraftApp, menus};
 
-pub const PRESETS: &[&str] = &["gocetak Draw Defaults", "Classic Defaults", "Operator Cetak"];
+pub const PRESETS: &[&str] = &["gocetak Vector Defaults", "Classic Defaults", "Operator Cetak"];
 pub const CUSTOM: &str = "Custom";
 /// Set names earlier versions saved: (old name, current name).
 pub const LEGACY_PRESETS: &[(&str, &str)] = &[("Illustrator Defaults", "Classic Defaults")]; // brand-ok: legacy preference value
@@ -1124,7 +1124,7 @@ impl TextFormat {
     }
 
     fn file_name(self) -> String {
-        format!("gocetak Draw Shortcuts.{}", self.extension())
+        format!("gocetak Vector Shortcuts.{}", self.extension())
     }
 
     /// `path` with `format`'s extension: kept when it has it in any letter case, the extension of
@@ -1285,7 +1285,7 @@ fn options() -> Options {
         o.areas = vec![Area::new("tools", "Tools", is_app_tool), Area::new("menu", MENU_COMMANDS, |def| !is_tool(def))];
         o.summary = false;
         o.accept = Some(Box::new(accept));
-        o.import_formats = vec![Format::new("kys", "Shortcut set", &["kys"]), Format::new("json", "gocetak Draw shortcut set", &["json"])];
+        o.import_formats = vec![Format::new("kys", "Shortcut set", &["kys"]), Format::new("json", "gocetak Vector shortcut set", &["json"])];
         o.export_formats = TextFormat::ALL.map(TextFormat::format).to_vec();
     })
 }

@@ -63,7 +63,7 @@ pub(super) fn home(app: &mut VectorcraftApp, ui: &mut Ui, rect: egui::Rect) {
     // Learn follows the presets, which stand right under New and Open as in production 0.24.1.
     let start = StartScreen::new(Bind::bound(&mut app.ui.home_view), Bind::bound(&mut app.ui.home_sort), &recent)
         .layout(StartLayout::Column)
-        .title(tl!("Welcome to gocetak Draw"))
+        .title(tl!("Welcome to gocetak Vector"))
         .subtitle(tl!("Print design editor — fast, vector, ready for print."))
         .new_label(tl!("New file"))
         .open_label(tl!("Open"))

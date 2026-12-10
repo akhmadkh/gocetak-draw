@@ -561,7 +561,7 @@ fn keyboard_shortcuts_export_text_writes_the_working_set_as_text() {
     let texts = texts.borrow();
     let [(path, text)] = texts.as_slice() else { panic!("{texts:?}") };
     assert_eq!(path, "/keys/list.txt");
-    assert!(text.starts_with("Keyboard Shortcuts · gocetak Draw Defaults\n"), "{text}");
+    assert!(text.starts_with("Keyboard Shortcuts · gocetak Vector Defaults\n"), "{text}");
     assert!(text.contains(&format!("\t{}\n", crate::keymap::chord_text("Ctrl+S"))), "{text}");
 }
 

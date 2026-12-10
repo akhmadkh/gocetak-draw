@@ -12,7 +12,7 @@ pub const WEBSITE_URL: &str = "https://gocetak.id";
 
 /// This app's page on the website.
 pub fn app_page_url() -> String {
-    "https://draw.gocetak.id".to_string()
+    "https://vector.gocetak.id".to_string()
 }
 
 /// This app's source repository.
@@ -24,8 +24,8 @@ pub fn specs() -> Vec<CommandSpec> {
     vec![
         cmd!(query "help.discord", "WhatsApp Support", ["Help"], None, "{} → {url} the ArtCraft community Discord", always, |_, _| url(DISCORD_URL.into())),
         cmd!(query "help.website", "gocetak.id", ["Help"], None, "{} → {url}", always, |_, _| url(WEBSITE_URL.into())),
-        cmd!(query "help.appPage", "gocetak Draw", ["Help"], None, "{} → {url} this app's page", always, |_, _| url(app_page_url())),
-        cmd!(query "help.github", "gocetak Draw on GitHub", ["Help"], None, "{} → {url} source code, issues and releases", always, |_, _| url(github_url())),
+        cmd!(query "help.appPage", "gocetak Vector", ["Help"], None, "{} → {url} this app's page", always, |_, _| url(app_page_url())),
+        cmd!(query "help.github", "gocetak Vector on GitHub", ["Help"], None, "{} → {url} source code, issues and releases", always, |_, _| url(github_url())),
         cmd!(query "help.links", "Links", [], None, "{} → {discord, website, appPage, github}", always, |_, _| {
             Ok(json!({ "discord": DISCORD_URL, "website": WEBSITE_URL, "appPage": app_page_url(), "github": github_url() }))
         }),

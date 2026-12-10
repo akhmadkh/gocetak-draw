@@ -1,13 +1,13 @@
-# GoCetak Draw — Fase 0 Audit
+# gocetak Vector — Fase 0 Audit
 
 Tanggal audit: 2026-12-09
-Repo: `gocetak-draw` (fork kerja GoCetak Draw; bukan repo website `gocetak`)
+Repo: `gocetak-draw` (fork kerja gocetak Vector; bukan repo website `gocetak`)
 Commit saat audit: `2561695` (sebelum dokumen ini)
 Metode: pembacaan kode, pencarian simbol dengan `rg`/`find`, dan baseline command. Tidak ada perubahan perilaku aplikasi pada fase ini.
 
 ## Ringkasan eksekutif
 
-GoCetak Draw adalah aplikasi Rust + egui/eframe. Kanvas dirender oleh host `craft`/egui melalui wgpu (WebGPU, fallback WebGL2 di web), bukan SVG atau Canvas 2D. Model geometri disimpan dalam **document points** (1 pt = 1/72 inci); `Unit` hanya lapisan tampilan/konversi. Dokumen sudah memiliki artboard dan bleed, tetapi **belum** memiliki model “halaman cetak” terpisah dengan `widthMm`, `heightMm`, `orientation`, `bleedMm`, preset media, dan batas halaman cetak. Fitur align, group/ungroup, duplicate, nudge, boolean, text-to-outlines, contour, preflight, dan import/export SVG/PDF/PNG sudah ada dan harus dibungkus, bukan ditulis ulang.
+gocetak Vector adalah aplikasi Rust + egui/eframe. Kanvas dirender oleh host `craft`/egui melalui wgpu (WebGPU, fallback WebGL2 di web), bukan SVG atau Canvas 2D. Model geometri disimpan dalam **document points** (1 pt = 1/72 inci); `Unit` hanya lapisan tampilan/konversi. Dokumen sudah memiliki artboard dan bleed, tetapi **belum** memiliki model “halaman cetak” terpisah dengan `widthMm`, `heightMm`, `orientation`, `bleedMm`, preset media, dan batas halaman cetak. Fitur align, group/ungroup, duplicate, nudge, boolean, text-to-outlines, contour, preflight, dan import/export SVG/PDF/PNG sudah ada dan harus dibungkus, bukan ditulis ulang.
 
 Temuan lisensi bersifat **blocking sebelum publikasi ulang**: lisensi kode MIT/Apache mewajibkan notice dipertahankan, sedangkan lisensi brand ArtCraft mewajibkan ArtCraft Marks dihapus dari fork. Detail di bagian “Lisensi dan atribusi”.
 
@@ -121,7 +121,7 @@ Kesimpulan kepatuhan:
 - File gambar mark ArtCraft di `docs/brand/` dihapus; `LICENSE-brand.txt` dipertahankan sebagai teks lisensi/provenance.
 - `NOTICE-gocetak.md` ditambahkan: fork dari VectorCraft, copyright ArtCraft Team/contributors, MIT OR Apache-2.0, tidak berafiliasi, mark ArtCraft dihapus.
 - Notice upstream (`NOTICE`, `LICENSE-MIT`, `LICENSE-APACHE`, `ASSETS.md`, `licenses/`) tidak diubah.
-- Runtime web sudah memakai ikon GoCetak; ikon desktop upstream tetap aset MIT/Apache dan dicatat sebagai follow-up branding, bukan ArtCraft Mark.
+- Runtime web sudah memakai ikon gocetak; ikon desktop upstream tetap aset MIT/Apache dan dicatat sebagai follow-up branding, bukan ArtCraft Mark.
 - Atribusi plain-text tersedia di README/NOTICE; teks About/credits UI ditambahkan pada Fase 3.
 
 ## 9. Baseline command (hasil asli)

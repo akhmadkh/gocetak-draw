@@ -155,7 +155,7 @@ async fn run(host: Host, canvas: web_sys::HtmlCanvasElement, moving: Option<Movi
                     BrowserFiles::new(move || ctx.request_repaint())
                 };
                 // The web saves no preferences: the host keeps its default in-memory sections.
-                craft::host::Host::builder(AppInfo { id: "gocetak-draw", name: "gocetak Draw", version: env!("CARGO_PKG_VERSION") })
+                craft::host::Host::builder(AppInfo { id: "gocetak-draw", name: "gocetak Vector", version: env!("CARGO_PKG_VERSION") })
                     // PLAN: assumed `vectorcraft_ui_egui::i18n::shared() -> Arc<I18n>`
                     .i18n(i18n::shared())
                     .jobs(Arc::new(InlineJobs))
@@ -191,7 +191,7 @@ async fn run(host: Host, canvas: web_sys::HtmlCanvasElement, moving: Option<Movi
             }
             hide_loader();
         }
-        (Err(e), None) => notice(&[&format!("gocetak Draw failed to start: {}", js_err(e)), "A browser with WebGPU or WebGL2 is required."]),
+        (Err(e), None) => notice(&[&format!("gocetak Vector failed to start: {}", js_err(e)), "A browser with WebGPU or WebGL2 is required."]),
         (Err(e), Some(kept)) => {
             log::error!("vectorcraft-web: couldn't restart the graphics: {}", js_err(e));
             give_up(slot.borrow_mut().take(), kept);
