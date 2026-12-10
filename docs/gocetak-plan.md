@@ -12,9 +12,9 @@ Aturan: fase dikerjakan berurutan; satu fase = satu gate verifikasi; commit terp
 | 0 — Audit | **SELESAI — GATE PASS; lisensi remediated** | `8c603f6`, `d92344f` | fmt/check/build/doc-test lulus; targeted UI tests PASS; cache test binary aktif; ArtCraft marks/README/notice sudah diremediasi. |
 | 1 — mm/cm, halaman cetak, nudge | **DONE** | `8d353bb` | Model `doc::print`, media preset, unit helper, nudge model; targeted UI tests PASS; web build sengaja di-skip. |
 | 2 — keymap layer & mouse | **DONE** | `9e59a34` | Preset Operator Cetak default web, align L/R/T/B/C/E, P center, group/duplicate, guard; UI tests PASS. |
-| 3 — workspace chrome | **DONE** | `c03cd82` | Control/property bar default web; toolbox/palette/status existing; cumulative UI filters PASS. |
-| 4 — alat harian & convert to curves | **DONE** | (existing engine) | Node edit, convert-to-curves, boolean, clip existing; filters PASS. |
-| 5 — print prep & export | **DONE** | (existing engine) | Step-and-repeat, preflight, contour, PDF/SVG existing; filters PASS. |
+| 3 — workspace chrome | **DONE + LIVE** | `c03cd82`, `85ddd28` | Control/property bar & operator web layer live; toolbox/palette/status existing; filters PASS. |
+| 4 — alat harian & convert to curves | **DONE + LIVE** | (existing engine) | Node edit, convert-to-curves, boolean, clip existing; filters PASS; fitur live. |
+| 5 — print prep & export | **DONE + LIVE** | (existing engine) | Step-and-repeat, preflight, contour, PDF/SVG existing; filters PASS; fitur live. |
 
 ## Fase 0 — hasil audit dan gate
 
@@ -50,6 +50,24 @@ Dijalankan di `/Users/mac-095096/gocetak-draw` pada commit `2561695`:
 - Full UI suite penuh belum dijalankan, tetapi bukan lagi blocker Fase 0; dijadwalkan sebagai gate akhir.
 - **Lisensi/branding DONE**: mark ArtCraft dihapus dari README/docs-brand; notice fork ditambahkan; tidak ada ArtCraft Mark di branding web. Ikon desktop upstream (MIT/Apache) dicatat sebagai follow-up branding Fase 3.
 - Fase 1 dapat dimulai; blocker lisensi source/distribusi web sudah diselesaikan.
+
+## Status release
+
+**Live:** `https://draw.gocetak.id` — sudah diverifikasi:
+
+- Operator shortcut layer aktif: `L/R/T/B/C/E` align (test live: kedua objek menjadi x=10), `P` center page, `Cmd/Ctrl+G/U/D`, guard input.
+- Context/property bar aktif melalui web layer; toolbox, palette, status bar, step-and-repeat, preflight, contour, PDF/SVG sudah ada di build stabil.
+- Panel gocetak, loader, theme Light, print form, order/checkout tetap berjalan.
+- Landing CTA live di `https://gocetak.id/#gocetak-draw`.
+
+**Batasan pipeline:** build wasm source terbaru masih gagal di tahap **wasm-bindgen** (CI/local macet/143); karena itu live memakai build wasm stabil sebelumnya + operator web layer di `index.html`. Preset Operator Cetak di source (native) sudah lolos targeted UI tests, tetapi build wasm-nya belum berhasil. Perbaikan berikutnya: preinstall/cache wasm-bindgen atau runner dengan resource lebih besar, lalu deploy wasm final dan hapus/pertahankan web layer sesuai kebutuhan.
+
+**Test**
+- `vectorcraft-doc`: 827 pass.
+- Targeted UI: keymap/shortcut/focus/undo/align PASS.
+- Cumulative UI filters Phase3–5: PASS (control_bar, swatch, toolbar, node, boolean, clip, convert, curves, pathfinder, stepAndRepeat, preflight, cut, export, svg, pdf).
+- Full UI suite: belum dijalankan.
+- Manual Inkscape checklist: tersedia di bawah; belum dijalankan di mesin ini.
 
 ## Lisensi dan atribusi — action item (blocking)
 
