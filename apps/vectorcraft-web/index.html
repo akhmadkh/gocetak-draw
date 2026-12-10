@@ -160,44 +160,23 @@ body{margin:0;background:#0F1035}
     // Operator Cetak: the web shortcut layer for print operators. It runs against the stable
     // editor build while the Rust preset is compiled by the desktop/native build.
     (function () {
-      var hasSelection = false;
-      function editable() {
-        var el = document.activeElement;
-        if (!el) return false;
-        var tag = (el.tagName || '').toLowerCase();
-        return tag === 'input' || tag === 'textarea' || tag === 'select' || el.isContentEditable === true;
-      }
-      function execute(id, params) {
-        if (!window.vectorcraft || !window.vectorcraft.execute) return;
-        try { var p = window.vectorcraft.execute(id, params || {}); if (p && p.catch) p.catch(function () {}); } catch (_) {}
-      }
-      async function refreshSelection() {
-        try {
-          var d = await window.vectorcraft.execute('document.inspect', { depth: 1 });
-          var sel = d && d.selection;
-          hasSelection = !!(sel && ((Array.isArray(sel.objects) && sel.objects.length) || (Array.isArray(sel) && sel.length)));
-        } catch (_) { hasSelection = false; }
-      }
+      // The key layer is intentionally independent of document.inspect: that query writes a
+      // status when no document is open. Align commands are no-ops/errors only when invoked.
       var timer = setInterval(function () {
         if (!window.vectorcraft) return;
         clearInterval(timer);
-        // Build 11 defaults the contextual bar off. Toggle it once for the operator shell; if the
-        // saved workspace already has it on, toggling twice is avoided by the state check below.
         try { window.vectorcraft.execute('window.control', {}); } catch (_) {}
-        refreshSelection();
-        setInterval(refreshSelection, 900);
       }, 500);
       window.addEventListener('keydown', function (e) {
         if (editable()) return;
         var key = (e.key || '').toLowerCase();
         var mod = e.metaKey || e.ctrlKey;
         if (mod && !e.shiftKey && !e.altKey && (key === 'g' || key === 'u' || key === 'd')) {
-          if (!hasSelection) return;
           e.preventDefault(); e.stopImmediatePropagation();
           execute(key === 'g' ? 'object.group' : key === 'u' ? 'object.ungroup' : 'edit.duplicate', {});
           return;
         }
-        if (mod || e.shiftKey || e.altKey || !hasSelection) return;
+        if (mod || e.shiftKey || e.altKey) return;
         var params = key === 'l' ? { horizontal: 'left' }
           : key === 'r' ? { horizontal: 'right' }
           : key === 't' ? { vertical: 'top' }
