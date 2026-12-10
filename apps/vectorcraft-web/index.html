@@ -28,17 +28,35 @@
         else render();
       };
       var nativeFetch = window.fetch.bind(window);
+      var WASM_CACHE = 'gocetak-draw-assets-v1';
       function isWasm(url) { return /\.wasm(?:\?|$)/.test(String(url || '')); }
+      function wasmKey(url) { try { return new URL(url, location.href).href; } catch (_) { return url; } }
+      async function wasmCache() { try { return await caches.open(WASM_CACHE); } catch (_) { return null; } }
       window.fetch = async function (input, init) {
         var url = typeof input === 'string' ? input : (input && input.url) || '';
         if (!isWasm(url)) return nativeFetch(input, init);
+        var key = wasmKey(url);
+        var cache = await wasmCache();
+        if (cache) {
+          var hit = await cache.match(key);
+          if (hit) {
+            window.__gdProgress(100, 'Memuat editor dari cache…');
+            return hit;
+          }
+        }
         var res = await nativeFetch(input, init);
         if (!res.ok || !res.body) return res;
         var total = Number(res.headers.get('x-wasm-uncompressed-length')) || 0;
         var headers = new Headers(res.headers);
         headers.delete('content-encoding');
         headers.delete('content-length');
-        var reader = res.body.getReader();
+        var body = res.body;
+        if (cache) {
+          var pair = body.tee();
+          body = pair[0];
+          cache.put(key, new Response(pair[1], { status: res.status, statusText: res.statusText, headers: new Headers(headers) })).catch(function () {});
+        }
+        var reader = body.getReader();
         var loaded = 0;
         var stream = new ReadableStream({
           async pull(controller) {
