@@ -52,6 +52,8 @@ const PALETTE: &str = "help.commandPalette";
 enum Trailing {
     /// The gocetak print shortcut.
     Print,
+    /// The Operator Cetak workspace/preset shortcut.
+    Operator,
     /// The Safe Mode label, shown only in Safe Mode.
     Safe,
     /// The community button.
@@ -64,7 +66,7 @@ enum Trailing {
 
 impl Trailing {
     /// The controls in the order they are drawn.
-    const SHOWN: [Trailing; 5] = [Trailing::Print, Trailing::Discord, Trailing::Search, Trailing::Safe, Trailing::Switcher];
+    const SHOWN: [Trailing; 6] = [Trailing::Print, Trailing::Operator, Trailing::Discord, Trailing::Search, Trailing::Safe, Trailing::Switcher];
 
     /// The rank the bar gives it up in, lowest first: Discord, then the search. Each is also in a menu, so a hidden one
     /// goes nowhere. Safe Mode and the switcher always show.
@@ -72,7 +74,7 @@ impl Trailing {
         match self {
             Trailing::Discord => Some(1),
             Trailing::Search => Some(2),
-            Trailing::Print | Trailing::Safe | Trailing::Switcher => None,
+            Trailing::Print | Trailing::Operator | Trailing::Safe | Trailing::Switcher => None,
         }
     }
 
@@ -86,6 +88,15 @@ impl Trailing {
                     && let Err(e) = crate::panel_docking::reveal_panel(app, "gocetak")
                 {
                     app.status(e);
+                }
+            }
+            Trailing::Operator => {
+                let shown = Button::new(tl!("Operator")).tooltip(tl!("Preset Operator Cetak: align, palet, control bar")).show(ui);
+                if shown.clicks > 0 {
+                    app.ui.control_bar = true;
+                    app.run("shortcuts.preset", json!({"name": "Operator Cetak"})).ok();
+                    app.run("window.panel", json!({"panel": "swatches"})).ok();
+                    app.status("Preset Operator Cetak aktif");
                 }
             }
             Trailing::Safe => {
