@@ -175,7 +175,8 @@ body{margin:0;background:#0F1035}
       var timer = setInterval(function () {
         if (!window.vectorcraft) return;
         clearInterval(timer);
-        try { window.vectorcraft.execute('window.control', {}); } catch (_) {}
+        var mode = document.querySelector('meta[name="gocetak-control-bar"]');
+        if (!mode || mode.content !== 'on') { try { window.vectorcraft.execute('window.control', {}); } catch (_) {} }
       }, 500);
       window.addEventListener('keydown', function (e) {
         if (editable()) return;
