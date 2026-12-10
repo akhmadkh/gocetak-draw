@@ -227,7 +227,7 @@ body{margin:0;background:#0F1035}
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
+        navigator.serviceWorker.register('/sw-v3.js', { scope: '/' }).catch(function () {});
         if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
       });
     }
